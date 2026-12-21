@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#124b8c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="UMATA 2027">
+<title>REGISTRO UMATA 2027</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+  :root{
+    --azul:#124b8c; --azul2:#1e6bc4; --verde:#1f7a45; --verde2:#2a9d5b;
+    --gris:#5b6b7c; --fondo:#f1f4f8; --card:#ffffff; --borde:#dbe3ec; --texto:#172432;
+    --rojo:#c0392b; --amarillo:#b7791f; --radio:14px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--fondo);color:var(--texto);font-size:15px;line-height:1.4}
+  header.app{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,var(--azul),var(--azul2));color:#fff;padding:12px 14px 10px;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+  .hdrow{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:860px;margin:0 auto}
+  header.app h1{margin:0;font-size:17px;letter-spacing:.3px}
+  header.app .sub{font-size:11px;opacity:.85;margin-top:1px}
+  .chip{font-size:11px;font-weight:700;border-radius:999px;padding:5px 10px;background:rgba(255,255,255,.18);white-space:nowrap;border:1px solid rgba(255,255,255,.25)}
+  .chip.ok{background:#d9f2e3;color:#145c37;border-color:#b9e2c9}
+  .chip.warn{background:#fdf0d5;color:#7a5200;border-color:#f0d38f}
+  .chip.err{background:#fadbd8;color:#8e2b20;border-color:#f0b4ab}
+  .chip.info{background:rgba(255,255,255,.2);color:#fff}
+  .net{display:none;background:#fff3cd;color:#7a5b00;text-align:center;font-size:12px;padding:7px 12px}
+  .net.show{display:block}
+  .tabs{display:flex;gap:6px;padding:10px 12px 0;max-width:860px;margin:0 auto}
+  .tab{flex:1;border:0;background:#e3eaf3;color:var(--gris);padding:11px 6px;border-radius:12px 12px 0 0;font-weight:600;font-size:13px;cursor:pointer}
+  .tab.on{background:var(--card);color:var(--azul);box-shadow:0 -1px 0 var(--borde) inset}
+  main{max-width:860px;margin:0 auto;padding:0 12px 100px}
+  .view{display:none;padding-top:12px}
+  .view.on{display:block}
+  .card{background:var(--card);border:1px solid var(--borde);border-radius:var(--radio);padding:14px;margin:0 0 12px;box-shadow:0 1px 2px rgba(20,40,70,.04)}
+  .card h2{font-size:13px;margin:0 0 12px;color:var(--azul);text-transform:uppercase;letter-spacing:.5px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+  .field{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .field.full{grid-column:1/-1}
+  label{font-size:12px;font-weight:600;color:var(--gris)}
+  .req{color:var(--rojo)}
+  input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--borde);border-radius:10px;font-size:15px;background:#fff;color:var(--texto);outline:none}
+  input:focus,select:focus,textarea:focus{border-color:var(--azul2);box-shadow:0 0 0 3px rgba(30,107,196,.14)}
+  textarea{min-height:84px;resize:vertical}
+  .hint{font-size:11px;color:var(--gris)}
+  .btn{border:0;border-radius:12px;padding:13px 16px;font-size:15px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .btn.primary{background:var(--verde);color:#fff;width:100%}
+  .btn.blue{background:var(--azul2);color:#fff}
+  .btn.light{background:#e8eef6;color:var(--azul)}
+  .btn.small{padding:8px 12px;font-size:13px;border-radius:10px}
+  .btn.ghost{background:transparent;color:var(--azul2);border:1px solid var(--borde)}
+  .btn.danger{background:#fdecea;color:var(--rojo)}
+  .bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--borde);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center}
+  .bar .inner{width:100%;max-width:860px;display:flex;gap:10px}
+  .bar .btn{flex:1}
+  .gps-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .pill{font-size:12px;background:#eef4fb;color:var(--azul);border-radius:999px;padding:5px 10px;font-weight:600}
+  .pill.ok{background:#e8f6ee;color:var(--verde)}
+  .pill.warn{background:#fdf3e1;color:var(--amarillo)}
+  .fotos{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .thumb{position:relative;width:86px;height:86px;border-radius:10px;overflow:hidden;border:1px solid var(--borde);background:#000}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .thumb button{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:13px;line-height:22px;padding:0;cursor:pointer}
+  .banner{border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:14px;display:none}
+  .banner.show{display:block}
+  .banner.ok{background:#e8f6ee;border:1px solid #b9e2c9;color:#175c37}
+  .banner.err{background:#fdecea;border:1px solid #f5c2bb;color:#8e2b20}
+  .banner.info{background:#eaf2fb;border:1px solid #c3d9f2;color:#12467f}
+  .banner.warn{background:#fdf3e1;border:1px solid #f0d38f;color:#7a5200}
+  .banner a{color:inherit;font-weight:700}
+  .rec{border:1px solid var(--borde);border-radius:12px;padding:11px 12px;margin-bottom:9px;background:#fff}
+  .rec.pend{border-color:#f0d38f;background:#fffdf5}
+  .rec .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+  .rec b{font-size:14px}
+  .rec .meta{font-size:12px;color:var(--gris);margin-top:2px}
+  .rec .id{font-size:11px;color:var(--azul2);font-weight:700;white-space:nowrap;text-align:right}
+  .rec details{margin-top:8px}
+  .rec summary{cursor:pointer;font-size:12px;color:var(--azul2);font-weight:600}
+  .kv{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin-top:8px;font-size:12px}
+  .kv span{color:var(--gris)}
+  .kv b{font-weight:600;word-break:break-word}
+  .empty{text-align:center;color:var(--gris);padding:30px 10px;font-size:14px}
+  .spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;display:inline-block}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .badge{display:inline-block;font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;background:#fdf0d5;color:#7a5200;margin-left:6px;vertical-align:middle}
+  .badge.ok{background:#e8f6ee;color:#175c37}
+  @media (max-width:560px){ .grid{grid-template-columns:1fr} .hdrow{flex-wrap:wrap} }
+</style>
+</head>
+<body>
+<header class="app">
+  <div class="hdrow">
+    <div>
+      <h1>REGISTRO UMATA 2027</h1>
+      <div class="sub">Registro de campo · funciona sin internet y se sincroniza solo</div>
+    </div>
+    <span class="chip info" id="syncChip">Iniciando…</span>
+  </div>
+</header>
+<div class="net" id="netBar">📴 Sin conexión. Puedes seguir registrando: los datos y fotos quedan guardados en este dispositivo y se suben solos cuando vuelva internet.</div>
+
+<div class="tabs">
+  <button class="tab on" id="tabForm">Registrar</button>
+  <button class="tab" id="tabList">Registros</button>
+  <button class="tab" id="tabCfg">Ajustes</button>
+</div>
+
+<main>
+  <div id="banner" class="banner"></div>
+
+  <!-- ============ FORMULARIO ============ -->
+  <section id="viewForm" class="view on">
+    <div id="formBox"></div>
+    <div class="card">
+      <h2>Evidencias fotográficas</h2>
+      <input type="file" id="fotoInput" accept="image/*" capture="environment" multiple hidden>
+      <input type="file" id="fotoInputMulti" accept="image/*" multiple hidden>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn blue" id="btnFoto">📷 Tomar foto</button>
+        <button type="button" class="btn ghost" id="btnFotoMulti">🖼️ Elegir varias fotos</button>
+      </div>
+      <div class="hint" style="margin-top:8px">Desde "Elegir varias fotos" puedes seleccionar las 3 evidencias de una sola vez. Se comprimen en el celular y quedan en cola; se suben solas a tu carpeta de Drive al guardar (o al volver internet).</div>
+      <div class="fotos" id="fotosPrev"></div>
+    </div>
+  </section>
+
+  <!-- ============ LISTA ============ -->
+  <section id="viewList" class="view">
+    <div class="card">
+      <input type="search" id="q" placeholder="Buscar por nombre, cédula, ID, corregimiento…">
+      <div style="margin-top:8px;font-size:12px;color:var(--gris)" id="listInfo"></div>
+    </div>
+    <div id="listBox"><div class="empty">Cargando registros…</div></div>
+  </section>
+
+  <!-- ============ AJUSTES ============ -->
+  <section id="viewCfg" class="view">
+    <div class="card">
+      <h2>Conexión con tu Google (Apps Script)</h2>
+      <div class="field" style="margin-bottom:10px">
+        <label for="cfgApi">URL de la aplicación web (termina en <code>/exec</code>)</label>
+        <input id="cfgApi" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
+      </div>
+      <div class="field" style="margin-bottom:10px">
+        <label for="cfgPin">PIN (solo si lo configuraste en el script)</label>
+        <input id="cfgPin" type="text" inputmode="numeric" placeholder="Opcional" autocomplete="off">
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn blue small" id="btnCfgGuardar">Guardar conexión</button>
+        <button type="button" class="btn ghost small" id="btnCfgProbar">Probar conexión</button>
+      </div>
+      <div class="hint" style="margin-top:8px">La URL sale al implementar <code>Codigo.gs</code> como Aplicación web en script.google.com. Se guarda solo en este dispositivo.</div>
+      <div id="cfgEstado" style="margin-top:8px;font-size:13px"></div>
+    </div>
+    <div class="card">
+      <h2>Sincronización</h2>
+      <div id="cfgPend" style="font-size:13px;margin-bottom:10px"></div>
+      <button type="button" class="btn primary" id="btnSync">🔄 Sincronizar ahora</button>
+      <div class="hint" style="margin-top:8px">La app intenta sincronizar sola al guardar, al abrir y cada vez que vuelve el internet. También puedes hacerlo aquí.</div>
+    </div>
+    <div class="card">
+      <h2>Acerca de</h2>
+      <div class="hint">REGISTRO UMATA 2027 · PWA offline-first. Guarda en este dispositivo (IndexedDB) y sube a Google Sheets (<code>REGISTRO_CAMPO</code>) y Google Drive (carpeta de evidencias) usando tu Web App de Apps Script.</div>
+    </div>
+  </section>
+</main>
+
+<div class="bar" id="barForm"><div class="inner">
+  <button type="button" class="btn light" id="btnLimpiar">Limpiar</button>
+  <button type="button" class="btn primary" id="btnGuardar">Guardar registro</button>
+</div></div>
+
+<script>
+/* ================================================================
+ * CONFIGURACIÓN INICIAL (opcional): si editas este archivo antes de
+ * publicarlo, puedes dejar la URL de tu Apps Script aquí.
+ * ================================================================ */
+var CONFIG_URL_DEFECTO = '';
+var CONFIG_PIN_DEFECTO = '';
+
+/* ================== Campos del formulario ================== */
+var CAMPOS = [
+  {sec:'Datos del productor'},
+  {k:'CORREGIMIENTO', l:'Corregimiento', t:'select', req:true, src:'corregimientos'},
+  {k:'NOMBRE_COMPLETO', l:'Nombre completo', t:'text', req:true, ph:'Nombres y apellidos'},
+  {k:'IDENTIFICACION_CC', l:'Identificación (C.C.)', t:'tel', req:true, ph:'Número de cédula'},
+  {k:'EDAD', l:'Edad', t:'number', ph:'Años'},
+  {k:'GENERO', l:'Género', t:'select', opts:['','F','M']},
+  {k:'TELEFONO', l:'Teléfono', t:'tel', ph:'Celular / fijo'},
+  {k:'CORREO_ELECTRONICO', l:'Correo electrónico', t:'email', ph:'correo@ejemplo.com'},
+  {k:'AFRO', l:'¿Se reconoce afro?', t:'select', opts:['','SI','NO']},
+  {k:'PERTENECE_ASOCIACION', l:'¿Pertenece a asociación?', t:'select', opts:['','SI','NO']},
+  {k:'NOMBRE_ASOCIACION', l:'Nombre de la asociación', t:'text'},
+  {k:'CONSEJO_COMUNITARIO_AFRO', l:'Consejo comunitario afro', t:'text'},
+  {k:'TRANSFORMACION_ALIMENTOS', l:'¿Transforma alimentos?', t:'select', opts:['','SI','NO']},
+
+  {sec:'Finca y producción'},
+  {k:'VEREDA_SECTOR', l:'Vereda / sector', t:'text'},
+  {k:'NOMBRE_FINCA_PREDIO', l:'Nombre de la finca / predio', t:'text'},
+  {k:'AREA_PREDIO', l:'Área del predio', t:'number'},
+  {k:'UNIDAD_AREA', l:'Unidad de área', t:'select', opts:['','Hectáreas','Metros cuadrados','Fanegadas','Plazas']},
+  {k:'TIPO_CULTIVO', l:'Tipo de cultivo', t:'text', list:'cultivos', ph:'Ej: Café, plátano, frutas'},
+  {k:'TIEMPO_CULTIVO', l:'Tiempo del cultivo', t:'text', ph:'Ej: 3 años'},
+  {k:'__GPS', l:'Ubicación GPS', t:'gps', full:true},
+
+  {sec:'Visita técnica'},
+  {k:'FECHA_VERIFICACION', l:'Fecha de verificación', t:'date'},
+  {k:'PUNTAJE', l:'Puntaje', t:'number'},
+  {k:'PERSONAL_RESPONSABLE', l:'Personal responsable', t:'text', list:'personal'},
+  {k:'N_ACTA_VISITA', l:'N.º acta de visita', t:'text'},
+  {k:'OBSERVACIONES', l:'Observaciones', t:'textarea', full:true}
+];
+
+var CORREG_DEFECTO = ['SALADITO','LA_BUITRERA','VILLACARMELO','EL_HORMIGUERO','GOLONDRINAS','LA_PAZ','MONTEBELLO','PICHINDE','NAVARRO','LA_ELVIRA','LA_LEONERA','FELIDIA','LOS_ANDES','LA_CASTILLA','PANCE'];
+
+/* ================== Estado global ================== */
+var CFG = {api:'', pin:''};
+var BOOT = {corregimientos:CORREG_DEFECTO.slice(), personal:[], cultivos:[], hoy:''};
+var FOTOS = [];          // fotos del formulario actual
+var GUARDANDO = false;
+var sincronizando = false;
+var formTouched = false;
+var DB_NAME = 'umata_db', DB_VER = 1, dbPromise = null;
+
+/* ================== Utilidades DOM ================== */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+function esperar(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+function pad(n, l){ return ('000000' + n).slice(-l); }
+function banner(tipo, html){
+  var b = $('banner'); b.className = 'banner ' + tipo + ' show'; b.innerHTML = html;
+  if (tipo === 'ok' || tipo === 'info') { setTimeout(function(){ if (b.className.indexOf(tipo) !== -1) b.className = 'banner'; }, 12000); }
+  try { b.scrollIntoView({behavior:'smooth', block:'nearest'}); } catch(e){}
+}
+function quitarBanner(){ $('banner').className = 'banner'; }
+
+/* ================== IndexedDB ================== */
+function openDB(){
+  if (dbPromise) return dbPromise;
+  dbPromise = new Promise(function(resolve, reject){
+    if (!('indexedDB' in window)) return reject(new Error('Este navegador no soporta almacenamiento offline'));
+    var r = indexedDB.open(DB_NAME, DB_VER);
+    r.onupgradeneeded = function(){
+      var db = r.result;
+      if (!db.objectStoreNames.contains('registros')) db.createObjectStore('registros', {keyPath:'id'});
+      if (!db.objectStoreNames.contains('fotos')) db.createObjectStore('fotos', {keyPath:'idFoto'});
+      if (!db.objectStoreNames.contains('cache')) db.createObjectStore('cache', {keyPath:'k'});
+    };
+    r.onsuccess = function(){ resolve(r.result); };
+    r.onerror = function(){ reject(r.error || new Error('Error abriendo almacenamiento local')); };
+  });
+  return dbPromise;
+}
+function tx(store, mode, fn){
+  return openDB().then(function(db){
+    return new Promise(function(resolve, reject){
+      var t = db.transaction(store, mode), os = t.objectStore(store), req = fn(os);
+      t.oncomplete = function(){ resolve(req ? req.result : undefined); };
+      t.onerror = function(){ reject(t.error); };
+      t.onabort = function(){ reject(t.error || new Error('Transacción cancelada')); };
+    });
+  });
+}
+function dbAll(store){ return tx(store, 'readonly', function(os){ return os.getAll(); }).then(function(r){ return r || []; }); }
+function dbGet(store, key){ return tx(store, 'readonly', function(os){ return os.get(key); }); }
+function dbPut(store, val){ return tx(store, 'readwrite', function(os){ return os.put(val); }); }
+function dbDel(store, key){ return tx(store, 'readwrite', function(os){ return os.delete(key); }); }
+
+/* ================== Persistencia de configuración ================== */
+function cargarCfg(){
+  try {
+    var c = JSON.parse(localStorage.getItem('umata_cfg') || '{}');
+    CFG.api = c.api || CONFIG_URL_DEFECTO || '';
+    CFG.pin = c.pin || CONFIG_PIN_DEFECTO || '';
+  } catch(e){ CFG = {api: CONFIG_URL_DEFECTO || '', pin: CONFIG_PIN_DEFECTO || ''}; }
+}
+function guardarCfg(){
+  localStorage.setItem('umata_cfg', JSON.stringify(CFG));
+}
+
+/* ================== API (JSONP para leer, no-cors POST para escribir) ================== */
+var cbSeq = 0;
+function apiGet(params){
+  return new Promise(function(resolve, reject){
+    if (!CFG.api) return reject(new Error('Falta configurar la URL de la API en Ajustes'));
+    var cb = '__umataCb' + (++cbSeq) + '_' + Date.now();
+    params = Object.assign({pin: CFG.pin || ''}, params || {});
+    var qs = Object.keys(params).map(function(k){ return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]); }).join('&');
+    var url = CFG.api + (CFG.api.indexOf('?') === -1 ? '?' : '&') + qs + '&callback=' + cb + '&_=' + Date.now();
+    var s = document.createElement('script'); s.async = true; s.src = url;
+    var terminado = false;
+    var tm = setTimeout(function(){ limpiar(); reject(new Error('Tiempo de espera agotado con la API')); }, 20000);
+    function limpiar(){
+      if (terminado) return; terminado = true;
+      clearTimeout(tm);
+      try { delete window[cb]; } catch(e){ window[cb] = undefined; }
+      if (s.parentNode) s.parentNode.removeChild(s);
+    }
+    window[cb] = function(data){ limpiar(); resolve(data); };
+    s.onerror = function(){ limpiar(); reject(new Error('Sin conexión con la API (revisa la URL o internet)')); };
+    document.head.appendChild(s);
+  });
+}
+function apiPost(body){
+  if (!CFG.api) return Promise.reject(new Error('Falta configurar la URL de la API en Ajustes'));
+  var payload = Object.assign({pin: CFG.pin || ''}, body);
+  return fetch(CFG.api, {
+    method:'POST', mode:'no-cors', redirect:'follow', cache:'no-store',
+    headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body: JSON.stringify(payload)
+  });
+}
+
+/* ================== Formulario: construcción ================== */
+function renderForm(){
+  var html = '', sec = '';
+  CAMPOS.forEach(function(c){
+    if (c.sec){
+      if (sec) html += '</div></div>';
+      sec = c.sec; html += '<div class="card"><h2>' + esc(sec) + '</h2><div class="grid">';
+      return;
+    }
+    html += campoHtml(c);
+  });
+  if (sec) html += '</div></div>';
+  $('formBox').innerHTML = html;
+  $('formBox').addEventListener('input', function(){ formTouched = true; }, {once:true});
+  setVal('FECHA_VERIFICACION', BOOT.hoy || hoyLocal());
+}
+function campoHtml(c){
+  var id = 'f_' + c.k;
+  var cls = 'field' + (c.full ? ' full' : '');
+  var lbl = '<label for="' + id + '">' + esc(c.l) + (c.req ? ' <span class="req">*</span>' : '') + '</label>';
+  var ctrl = '';
+  if (c.t === 'select'){
+    var opts = (c.opts || BOOT[c.src] || []);
+    var esSrc = !c.opts;
+    ctrl = '<select id="' + id + '" data-k="' + c.k + '"><option value="">Seleccionar…</option>' +
+      opts.filter(function(o){ return o !== ''; }).map(function(o){ return '<option value="' + esc(o) + '">' + esc(o) + '</option>'; }).join('') +
+      (esSrc ? '<option value="__OTRO">Otro (escribir)…</option>' : '') + '</select>';
+    if (esSrc) ctrl += '<input id="' + id + '_otro" style="display:none;margin-top:6px" placeholder="Escribe el valor">';
+  } else if (c.t === 'textarea'){
+    ctrl = '<textarea id="' + id + '" data-k="' + c.k + '" placeholder="' + esc(c.ph || '') + '"></textarea>';
+  } else if (c.t === 'gps'){
+    return '<div class="' + cls + '">' + lbl +
+      '<div class="gps-row"><button type="button" class="btn light small" id="btnGPS">📍 Capturar mi ubicación</button>' +
+      '<span class="pill" id="gpsPill">Sin ubicación</span></div>' +
+      '<input type="hidden" id="f_LATITUD"><input type="hidden" id="f_LONGITUD"><input type="hidden" id="f_ALTITUD_MSNM"><input type="hidden" id="f_UBICACION_GPS">' +
+      '<div class="hint">Usa el GPS del celular para llenar latitud, longitud y altitud. Funciona sin internet: espera unos segundos hasta que la precisión mejore.</div></div>';
+  } else {
+    var type = c.t === 'number' ? 'number' : (c.t === 'date' ? 'date' : (c.t === 'email' ? 'email' : (c.t === 'tel' ? 'tel' : 'text')));
+    var extra = '';
+    if (c.t === 'number') extra += ' step="any" inputmode="decimal"';
+    if (c.t === 'tel') extra += ' inputmode="tel"';
+    if (c.list) extra += ' list="dl_' + c.k + '" autocomplete="off"';
+    ctrl = '<input id="' + id + '" data-k="' + c.k + '" type="' + type + '" placeholder="' + esc(c.ph || '') + '"' + extra + '>';
+    if (c.list) ctrl += '<datalist id="dl_' + c.k + '"></datalist>';
+  }
+  return '<div class="' + cls + '">' + lbl + ctrl + '</div>';
+}
+function hoyLocal(){
+  var d = new Date();
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1, 2) + '-' + pad(d.getDate(), 2);
+}
+function refrescarDatalists(){
+  [['personal','PERSONAL_RESPONSABLE'],['cultivos','TIPO_CULTIVO']].forEach(function(p){
+    var dl = document.getElementById('dl_' + p[1]);
+    if (dl) dl.innerHTML = (BOOT[p[0]] || []).map(function(v){ return '<option value="' + esc(v) + '">'; }).join('');
+  });
+}
+function setVal(k, v){ var el = document.querySelector('[data-k="' + k + '"]'); if (el) el.value = v == null ? '' : v; }
+function getVal(k){
+  var el = document.querySelector('[data-k="' + k + '"]');
+  if (!el) return '';
+  if (el.value === '__OTRO'){ var o = $(el.id + '_otro'); return o ? o.value.trim() : ''; }
+  return String(el.value == null ? '' : el.value).trim();
+}
+function formValues(){
+  var datos = {};
+  CAMPOS.forEach(function(c){
+    if (c.sec || c.t === 'gps' || c.k === '__GPS') return;
+    datos[c.k] = getVal(c.k);
+  });
+  ['LATITUD','LONGITUD','ALTITUD_MSNM','UBICACION_GPS'].forEach(function(k){
+    var el = $('f_' + k); if (el && el.value) datos[k] = el.value;
+  });
+  return datos;
+}
+
+/* ================== Eventos de selects "Otro" ================== */
+document.addEventListener('change', function(e){
+  var t = e.target;
+  if (!t || !t.dataset || !t.dataset.k) return;
+  formTouched = true;
+  var o = $(t.id + '_otro');
+  if (!o) return;
+  if (t.value === '__OTRO'){ o.style.display = 'block'; o.focus(); }
+  else { o.style.display = 'none'; o.value = ''; }
+});
+
+/* ================== GPS ================== */
+document.addEventListener('click', function(e){
+  if (e.target && e.target.id === 'btnGPS') capturarGPS();
+});
+var gpsWatchId = null, gpsTimer = null;
+function capturarGPS(){
+  var pill = $('gpsPill');
+  if (!navigator.geolocation){ pill.className = 'pill warn'; pill.textContent = 'GPS no disponible'; return; }
+  if (gpsWatchId != null && navigator.geolocation.clearWatch){ try { navigator.geolocation.clearWatch(gpsWatchId); } catch(e){} gpsWatchId = null; }
+  if (gpsTimer){ clearTimeout(gpsTimer); gpsTimer = null; }
+  var mejor = null;
+  pill.className = 'pill'; pill.textContent = 'Buscando señal GPS…';
+  function terminar(err){
+    if (gpsTimer){ clearTimeout(gpsTimer); gpsTimer = null; }
+    if (gpsWatchId != null && navigator.geolocation.clearWatch){ try { navigator.geolocation.clearWatch(gpsWatchId); } catch(e){} gpsWatchId = null; }
+    if (mejor){
+      var c = mejor.coords;
+      var la = c.latitude.toFixed(8), lo = c.longitude.toFixed(8);
+      var alt = c.altitude != null ? c.altitude.toFixed(1) : '';
+      var acc = c.accuracy != null ? Math.round(c.accuracy) : null;
+      $('f_LATITUD').value = la; $('f_LONGITUD').value = lo; $('f_ALTITUD_MSNM').value = alt;
+      $('f_UBICACION_GPS').value = 'https://maps.google.com/?q=' + la + ',' + lo;
+      pill.className = 'pill ok';
+      pill.textContent = la + ', ' + lo + (acc != null ? ' · ±' + acc + ' m' : '') + (alt !== '' ? ' · ' + alt + ' msnm' : '');
+      formTouched = true;
+    } else {
+      pill.className = 'pill warn';
+      pill.textContent = 'No se pudo obtener ubicación' + (err && err.message ? ' (' + err.message + ')' : '');
+    }
+  }
+  function onPos(pos){
+    if (!mejor || (pos.coords.accuracy || 1e9) < (mejor.coords.accuracy || 1e9)) mejor = pos;
+    var c = mejor.coords;
+    var acc = c.accuracy != null ? Math.round(c.accuracy) : null;
+    pill.textContent = 'Mejorando precisión…' + (acc != null ? ' ±' + acc + ' m' : '') + (c.altitude != null ? ' · ' + c.altitude.toFixed(1) + ' msnm' : '');
+    // si ya es muy precisa (≤8 m) o pasaron 12 s, nos quedamos con la mejor
+    if ((pos.coords.accuracy || 1e9) <= 8) terminar();
+  }
+  function onErr(err){ if (!mejor) terminar(err); }
+  try {
+    gpsWatchId = navigator.geolocation.watchPosition(onPos, onErr, {enableHighAccuracy:true, timeout:20000, maximumAge:5000});
+    gpsTimer = setTimeout(function(){ terminar(); }, 14000);
+  } catch(e){
+    navigator.geolocation.getCurrentPosition(onPos, onErr, {enableHighAccuracy:true, timeout:15000, maximumAge:0});
+  }
+}
+
+/* ================== Fotos ================== */
+async function manejarFotos(e){
+  var files = Array.prototype.slice.call(e.target.files || []);
+  e.target.value = '';
+  for (var i = 0; i < files.length; i++){
+    try { FOTOS.push(await comprimirImagen(files[i])); renderFotos(); }
+    catch (err){ banner('err', 'No se pudo leer una foto: ' + esc(err.message || err)); }
+  }
+}
+$('btnFoto').addEventListener('click', function(){ $('fotoInput').click(); });
+$('btnFotoMulti').addEventListener('click', function(){ $('fotoInputMulti').click(); });
+$('fotoInput').addEventListener('change', manejarFotos);
+$('fotoInputMulti').addEventListener('change', manejarFotos);
+function renderFotos(){
+  $('fotosPrev').innerHTML = FOTOS.map(function(f, i){
+    return '<div class="thumb"><img src="' + f.dataUrl + '" alt="foto"><button type="button" data-i="' + i + '" title="Quitar">✕</button></div>';
+  }).join('');
+}
+$('fotosPrev').addEventListener('click', function(e){
+  var b = e.target.closest('button[data-i]');
+  if (b){ FOTOS.splice(Number(b.dataset.i), 1); renderFotos(); }
+});
+function comprimirImagen(file, maxLado, calidad){
+  maxLado = maxLado || 1280; calidad = calidad || 0.75;
+  return new Promise(function(resolve, reject){
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function(){
+      URL.revokeObjectURL(url);
+      var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+      var esc = Math.min(1, maxLado / Math.max(w, h));
+      var cw = Math.max(1, Math.round(w * esc)), ch = Math.max(1, Math.round(h * esc));
+      var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+      cv.getContext('2d').drawImage(img, 0, 0, cw, ch);
+      var dataUrl = cv.toDataURL('image/jpeg', calidad);
+      resolve({nombre: (file.name || 'foto').replace(/\.[^.]+$/, '') + '.jpg', mime:'image/jpeg', base64: dataUrl.split(',')[1], dataUrl: dataUrl});
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error('formato de imagen no compatible')); };
+    img.src = url;
+  });
+}
+
+/* ================== IDs ================== */
+function nuevoIdRegistro(){
+  var d = new Date();
+  return 'UMATA2027-' + d.getFullYear() + pad(d.getMonth() + 1, 2) + pad(d.getDate(), 2) + '-' +
+    pad(d.getHours(), 2) + pad(d.getMinutes(), 2) + pad(d.getSeconds(), 2) + '-' + pad(Math.floor(Math.random() * 90) + 10, 2);
+}
+function nuevoIdFoto(idRegistro, i){
+  if (i != null) return idRegistro + '-F' + pad(i + 1, 2);
+  return idRegistro + '-F' + Date.now().toString(36).toUpperCase() + pad(Math.floor(Math.random() * 99), 2);
+}
+
+/* ================== Guardar (offline-first) ================== */
+$('btnLimpiar').addEventListener('click', function(){
+  if (!confirm('¿Limpiar el formulario? Se borrarán los datos y las fotos agregadas (no los registros ya guardados).')) return;
+  FOTOS = []; formTouched = false; renderForm(); refrescarDatalists(); renderFotos(); quitarBanner(); window.scrollTo(0, 0);
+});
+$('btnGuardar').addEventListener('click', guardar);
+
+async function guardar(){
+  if (GUARDANDO) return;
+  quitarBanner();
+  var datos = formValues();
+  var faltan = CAMPOS.filter(function(c){ return c.req && !datos[c.k]; }).map(function(c){ return c.l; });
+  if (faltan.length){ banner('err', 'Completa los campos obligatorios: <b>' + esc(faltan.join(', ')) + '</b>'); window.scrollTo(0, 0); return; }
+  if (datos.CORREO_ELECTRONICO && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(datos.CORREO_ELECTRONICO)){ banner('err', 'El correo electrónico no es válido.'); return; }
+  if (datos.EDAD && (Number(datos.EDAD) < 0 || Number(datos.EDAD) > 120)){ banner('err', 'Revisa la edad.'); return; }
+  if (!FOTOS.length){ banner('err', 'Adjunta al menos una foto de evidencia antes de guardar el registro.'); window.scrollTo(0, 0); return; }
+
+  GUARDANDO = true; setGuardando(true);
+  try {
+    var id = nuevoIdRegistro();
+    var ahora = Date.now();
+    await dbPut('registros', {id: id, datos: datos, creado: ahora, estado:'pendiente'});
+    for (var i = 0; i < FOTOS.length; i++){
+      await dbPut('fotos', {idFoto: nuevoIdFoto(id, i), idRegistro: id, mime: FOTOS[i].mime, nombre: FOTOS[i].nombre, base64: FOTOS[i].base64, creado: ahora + i + 1});
+    }
+    var nFotos = FOTOS.length;
+    var online = navigator.onLine && !!CFG.api;
+    var colaMsg = !CFG.api ? '⚠️ Falta configurar la URL de la API en <a href="#" id="lnkBannerCfg">Ajustes</a> para que se suba a Google.' :
+      (online ? 'Se está subiendo a tu Google Sheet y Drive…' : 'Cuando vuelva internet se subirá solo a tu Google Sheet y Drive.');
+    banner(online ? 'info' : (CFG.api ? 'ok' : 'warn'),
+      '✅ Registro <b>' + esc(id) + '</b> guardado en este dispositivo' + (nFotos ? ' con ' + nFotos + ' foto(s)' : '') + '. ' + colaMsg +
+      '<br><a href="#" id="lnkBannerList">Ver en Registros</a> · <a href="#" id="lnkBannerCfg">Ajustes</a>');
+    FOTOS = []; formTouched = false; renderForm(); refrescarDatalists(); renderFotos();
+    window.scrollTo(0, 0);
+    await actualizarUI();
+    if ($('viewList').classList.contains('on')) cargarLista();
+    if (online) sincronizar(); else actualizarRed();
+  } catch (e){
+    banner('err', 'No se pudo guardar en el dispositivo: ' + esc(e.message || e));
+  } finally { GUARDANDO = false; setGuardando(false); }
+}
+function setGuardando(on){
+  var b = $('btnGuardar');
+  b.disabled = on;
+  b.innerHTML = on ? '<span class="spinner"></span> Guardando…' : 'Guardar registro';
+}
+document.addEventListener('click', function(e){
+  if (e.target && e.target.id === 'lnkBannerList'){ e.preventDefault(); cambiarTab('list'); }
+  if (e.target && e.target.id === 'lnkBannerCfg'){ e.preventDefault(); cambiarTab('cfg'); }
+});
+
+/* ================== Sincronización ================== */
+async function enviarRegistro(r){
+  try { await apiPost({action:'guardar', idRegistro: r.id, datos: r.datos}); }
+  catch (e){ return false; }
+  for (var i = 0; i < 5; i++){
+    await esperar(700 * (i + 1));
+    try {
+      var st = await apiGet({action:'estado', tipo:'registro', ids: r.id});
+      if (st && st.ok && st.existe && st.existe[r.id] === true){ await dbDel('registros', r.id); return true; }
+    } catch (e){ /* reintento */ }
+  }
+  return false;
+}
+async function enviarFoto(f){
+  try { await apiPost({action:'foto', idRegistro: f.idRegistro, idFoto: f.idFoto, mime: f.mime, base64: f.base64}); }
+  catch (e){ return false; }
+  for (var i = 0; i < 5; i++){
+    await esperar(700 * (i + 1));
+    try {
+      var st = await apiGet({action:'estado', tipo:'foto', ids: f.idFoto});
+      if (st && st.ok && st.existe && st.existe[f.idFoto] === true){ await dbDel('fotos', f.idFoto); return true; }
+    } catch (e){ /* reintento */ }
+  }
+  return false;
+}
+async function sincronizar(){
+  if (sincronizando) return;
+  if (!CFG.api || !navigator.onLine) return;
+  sincronizando = true; actualizarUI();
+  var habiaPendiente = false;
+  try {
+    var regs = (await dbAll('registros')).sort(function(a, b){ return a.creado - b.creado; });
+    var fotos = (await dbAll('fotos')).sort(function(a, b){ return a.creado - b.creado; });
+    habiaPendiente = (regs.length + fotos.length) > 0;
+    for (var i = 0; i < regs.length; i++){
+      var ok = await enviarRegistro(regs[i]);
+      if (!ok) return;
+    }
+    for (var j = 0; j < fotos.length; j++){
+      var okf = await enviarFoto(fotos[j]);
+      if (!okf) return;
+    }
+    try { await refrescarRemoto(); } catch (e){}
+    var pend = (await dbAll('registros')).length + (await dbAll('fotos')).length;
+    if (habiaPendiente && pend === 0) banner('ok', '✅ Sincronización completa: todo quedó en tu Google Sheet y tu carpeta de Evidencias.');
+  } catch (e){ /* se reintenta luego */ }
+  finally {
+    sincronizando = false;
+    await actualizarUI();
+    if ($('viewList').classList.contains('on')) cargarLista();
+  }
+}
+
+/* ================== Estado / UI ================== */
+async function actualizarUI(){
+  var regs = [], fotos = [];
+  try { regs = await dbAll('registros'); fotos = await dbAll('fotos'); } catch (e){}
+  var pend = regs.length + fotos.length;
+  var chip = $('syncChip');
+  var txt, cls = 'info';
+  if (!CFG.api){ txt = '⚙️ Configura la API'; cls = 'warn'; }
+  else if (sincronizando){ txt = '🔄 Sincronizando…'; }
+  else if (!navigator.onLine){ txt = '📴 Sin conexión' + (pend ? ' · ' + pend + ' por subir' : ''); cls = 'warn'; }
+  else if (pend){ txt = '⏳ ' + pend + ' por subir'; cls = 'warn'; }
+  else { txt = '✅ Todo sincronizado'; cls = 'ok'; }
+  chip.textContent = txt; chip.className = 'chip ' + cls;
+  $('tabList').textContent = 'Registros' + (pend ? ' ⏳' + pend : '');
+  var pendHtml = '<b>' + regs.length + '</b> registro(s) pendiente(s) · <b>' + fotos.length + '</b> foto(s) pendiente(s)';
+  if ($('cfgPend')) $('cfgPend').innerHTML = pendHtml;
+}
+
+/* ================== Lista ================== */
+var qTimer = null;
+$('q').addEventListener('input', function(){ clearTimeout(qTimer); qTimer = setTimeout(cargarLista, 250); });
+
+async function refrescarRemoto(){
+  if (!CFG.api || !navigator.onLine) return null;
+  var r = await apiGet({action:'listar'});
+  if (!r || !r.ok) throw new Error((r && r.error) || 'Error de API');
+  await dbPut('cache', {k:'lista', ts: Date.now(), registros: r.registros || []});
+  return r;
+}
+async function cargarLista(){
+  var q = ($('q').value || '').trim().toLowerCase();
+  var pendRegs = [], pendFotos = [], cache = null, remotoErr = null;
+  try { pendRegs = await dbAll('registros'); pendFotos = await dbAll('fotos'); cache = await dbGet('cache', 'lista'); } catch (e){}
+  var online = navigator.onLine && !!CFG.api;
+  if (online){
+    try { await refrescarRemoto(); cache = await dbGet('cache', 'lista'); }
+    catch (e){ remotoErr = e; }
+  }
+  var fotosPendientesPorReg = {};
+  pendFotos.forEach(function(f){ fotosPendientesPorReg[f.idRegistro] = (fotosPendientesPorReg[f.idRegistro] || 0) + 1; });
+
+  var lista = [];
+  var pendIds = {};
+  pendRegs.sort(function(a, b){ return b.creado - a.creado; }).forEach(function(r){
+    pendIds[r.id] = true;
+    var d = Object.assign({}, r.datos);
+    d.ID_REGISTRO = r.id; d._pendiente = true;
+    d._fotos = fotosPendientesPorReg[r.id] || 0;
+    lista.push(d);
+  });
+  var server = (cache && cache.registros) ? cache.registros : [];
+  server.forEach(function(r){
+    if (!pendIds[r.ID_REGISTRO]){
+      var extra = fotosPendientesPorReg[r.ID_REGISTRO] || 0;
+      lista.push(Object.assign({}, r, {_fotos: (Number(r._fotos) || 0) + extra, _pendExtra: extra}));
+    }
+  });
+  if (q){
+    lista = lista.filter(function(r){
+      return [r.ID_REGISTRO, r.NOMBRE_COMPLETO, r.IDENTIFICACION_CC, r.CORREGIMIENTO, r.TELEFONO, r.VEREDA_SECTOR].join(' ').toLowerCase().indexOf(q) !== -1;
+    });
+  }
+  var info = lista.length + ' registro(s)';
+  if (remotoErr) info += ' · mostrando copia local' + (navigator.onLine ? ' (error: ' + (remotoErr.message || remotoErr) + ')' : '');
+  else if (!online) info += ' · sin conexión (datos guardados en el dispositivo)';
+  if (cache && cache.ts) info += ' · actualizado ' + new Date(cache.ts).toLocaleString();
+  $('listInfo').textContent = info;
+  renderLista(lista);
+}
+
+function renderLista(regs){
+  if (!regs.length){ $('listBox').innerHTML = '<div class="empty">' + (navigator.onLine ? 'Aún no hay registros.' : 'Sin conexión y todavía no hay registros guardados en este dispositivo.') + '</div>'; return; }
+  var html = regs.map(function(r){
+    var id = r.ID_REGISTRO || '';
+    var pend = !!r._pendiente;
+    var nf = Number(r._fotos || 0);
+    var detalle = '<div class="kv">' + CAMPOS.filter(function(c){ return !c.sec && c.k !== '__GPS'; }).map(function(c){
+      var v = r[c.k];
+      if (v === '' || v == null) return '';
+      if (c.k === 'UBICACION_GPS') return '<span>' + esc(c.l) + '</span><b><a href="' + esc(v) + '" target="_blank" rel="noopener">Ver mapa</a></b>';
+      return '<span>' + esc(c.l) + '</span><b>' + esc(v) + '</b>';
+    }).join('') + '</div>' +
+    '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">' +
+    '<button type="button" class="btn blue small" data-addfotos="' + esc(id) + '">📷 Agregar fotos</button>' +
+    '<span class="pill' + (pend ? ' warn' : '') + '">' + (pend ? '⏳ Por subir a Google' : '☁️ En Google') + (nf ? ' · 📷 ' + nf : '') + '</span>' +
+    (!pend && r.CARPETA_EVIDENCIAS ? '<a class="btn ghost small" href="' + esc(r.CARPETA_EVIDENCIAS) + '" target="_blank" rel="noopener">📁 Carpeta</a>' : '') +
+    '</div>';
+    return '<div class="rec' + (pend ? ' pend' : '') + '"><div class="top"><div><b>' + esc(r.NOMBRE_COMPLETO || '(sin nombre)') + '</b>' +
+      '<div class="meta">' + esc(r.CORREGIMIENTO || '') + ' · C.C. ' + esc(r.IDENTIFICACION_CC || '—') + ' · ' + esc(r.FECHA_VERIFICACION || '') + '</div></div>' +
+      '<div class="id">' + esc(id) + '</div></div>' +
+      '<details><summary>Ver detalle y agregar fotos</summary>' + detalle + '</div></div>';
+  }).join('');
+  $('listBox').innerHTML = html;
+}
+
+/* Agregar fotos a un registro existente (también offline) */
+var inputFotosLista = null;
+$('listBox').addEventListener('click', function(e){
+  var b = e.target.closest('[data-addfotos]');
+  if (!b) return;
+  if (inputFotosLista && inputFotosLista.parentNode) inputFotosLista.parentNode.removeChild(inputFotosLista);
+  inputFotosLista = document.createElement('input');
+  inputFotosLista.type = 'file'; inputFotosLista.accept = 'image/*'; inputFotosLista.capture = 'environment'; inputFotosLista.multiple = true; inputFotosLista.hidden = true;
+  document.body.appendChild(inputFotosLista);
+  var id = b.dataset.addfotos;
+  inputFotosLista.onchange = async function(){
+    var files = Array.prototype.slice.call(inputFotosLista.files || []); inputFotosLista.value = '';
+    if (!files.length) return;
+    var enviadas = 0;
+    try {
+      for (var i = 0; i < files.length; i++){
+        var f = await comprimirImagen(files[i]);
+        var idFoto = nuevoIdFoto(id);
+        while (true) {
+          // evita colisión con otra foto ya en cola
+          var existente = await dbGet('fotos', idFoto);
+          if (!existente) break;
+          idFoto = id + '-F' + Date.now().toString(36).toUpperCase() + Math.floor(Math.random() * 999);
+        }
+        await dbPut('fotos', {idFoto: idFoto, idRegistro: id, mime: f.mime, nombre: f.nombre, base64: f.base64, creado: Date.now() + i});
+        enviadas++;
+      }
+      banner('info', '📷 ' + enviadas + ' foto(s) agregadas a <b>' + esc(id) + '</b>. ' + (navigator.onLine && CFG.api ? 'Subiendo a Drive…' : 'Se subirán a Drive cuando vuelva internet.'));
+    } catch (err){ banner('err', 'No se pudieron agregar las fotos: ' + esc(err.message || err)); }
+    await actualizarUI();
+    cargarLista();
+    if (navigator.onLine && CFG.api) sincronizar();
+  };
+  inputFotosLista.click();
+});
+
+/* ================== Ajustes ================== */
+$('btnCfgGuardar').addEventListener('click', async function(){
+  var api = $('cfgApi').value.trim();
+  CFG.api = api; CFG.pin = $('cfgPin').value.trim();
+  guardarCfg(); actualizarUI();
+  $('cfgEstado').innerHTML = '<span style="color:#175c37">Conexión guardada en este dispositivo.</span>';
+  if (api && navigator.onLine){
+    try { await apiGet({action:'ping'}); $('cfgEstado').innerHTML = '<span style="color:#175c37">✅ Conexión guardada. La API responde correctamente.</span>'; sincronizar(); }
+    catch (e){ $('cfgEstado').innerHTML = '<span style="color:#8e2b20">⚠️ Guardada, pero no respondió: ' + esc(e.message || e) + '</span>'; }
+  }
+});
+$('btnCfgProbar').addEventListener('click', async function(){
+  var api = $('cfgApi').value.trim();
+  if (!api){ $('cfgEstado').textContent = 'Escribe primero la URL de la API.'; return; }
+  var antes = CFG.api; CFG.api = api;
+  $('cfgEstado').textContent = 'Probando conexión…';
+  try {
+    var r = await apiGet({action:'ping'});
+    if (r && r.ok) $('cfgEstado').innerHTML = '<span style="color:#175c37">✅ Conexión OK (versión ' + esc(r.version || '') + ').</span>';
+    else $('cfgEstado').innerHTML = '<span style="color:#8e2b20">La API respondió con error: ' + esc((r && r.error) || 'desconocido') + '</span>';
+  } catch (e){
+    CFG.api = antes;
+    $('cfgEstado').innerHTML = '<span style="color:#8e2b20">❌ ' + esc(e.message || e) + '</span>';
+  }
+});
+$('btnSync').addEventListener('click', async function(){
+  if (!CFG.api){ banner('err', 'Primero configura la URL de la API en Ajustes.'); return; }
+  if (!navigator.onLine){ banner('warn', 'Sin conexión. Se sincronizará automáticamente cuando vuelva internet.'); return; }
+  await sincronizar();
+  var pend = (await dbAll('registros')).length + (await dbAll('fotos')).length;
+  if (pend === 0) banner('ok', '✅ Todo sincronizado con Google Sheets y Drive.');
+  else banner('warn', 'Quedan ' + pend + ' elemento(s) por subir. Revisa la URL/PIN en Ajustes o inténtalo de nuevo.');
+});
+
+/* ================== Tabs ================== */
+$('tabForm').addEventListener('click', function(){ cambiarTab('form'); });
+$('tabList').addEventListener('click', function(){ cambiarTab('list'); });
+$('tabCfg').addEventListener('click', function(){ cambiarTab('cfg'); });
+function cambiarTab(t){
+  ['form','list','cfg'].forEach(function(x){
+    $('tab' + x.charAt(0).toUpperCase() + x.slice(1)).classList.toggle('on', x === t);
+    $('view' + x.charAt(0).toUpperCase() + x.slice(1)).classList.toggle('on', x === t);
+  });
+  $('barForm').style.display = t === 'form' ? 'flex' : 'none';
+  if (t === 'list') cargarLista();
+  if (t === 'cfg'){ $('cfgApi').value = CFG.api || ''; $('cfgPin').value = CFG.pin || ''; actualizarUI(); }
+}
+
+/* ================== Red ================== */
+function actualizarRed(){
+  var off = !navigator.onLine;
+  $('netBar').classList.toggle('show', off);
+  actualizarUI();
+}
+window.addEventListener('online', function(){ actualizarRed(); sincronizar(); });
+window.addEventListener('offline', actualizarRed);
+document.addEventListener('visibilitychange', function(){
+  if (document.visibilityState === 'visible' && navigator.onLine){ actualizarUI(); sincronizar(); }
+});
+setInterval(function(){
+  if (navigator.onLine && CFG.api && !sincronizando){
+    dbAll('registros').then(function(r){ return dbAll('fotos').then(function(f){ return r.length + f.length; }); })
+      .then(function(n){ if (n > 0) sincronizar(); }).catch(function(){});
+  }
+}, 30000);
+
+/* ================== Inicio ================== */
+(async function init(){
+  cargarCfg();
+  actualizarRed();
+  try {
+    var c = await dbGet('cache', 'boot');
+    if (c && c.data) BOOT = Object.assign(BOOT, c.data);
+  } catch (e){}
+  renderForm(); refrescarDatalists();
+  $('cfgApi').value = CFG.api || ''; $('cfgPin').value = CFG.pin || '';
+  if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  }
+  await actualizarUI();
+  if (CFG.api && navigator.onLine){
+    try {
+      var b = await apiGet({action:'bootstrap'});
+      if (b && b.ok){
+        BOOT = {corregimientos: b.corregimientos || [], personal: b.personal || [], cultivos: b.cultivos || [], hoy: b.hoy || hoyLocal()};
+        await dbPut('cache', {k:'boot', ts: Date.now(), data: BOOT});
+        if (!formTouched){ renderForm(); refrescarDatalists(); }
+        else refrescarDatalists();
+      }
+    } catch (e){}
+    sincronizar();
+  }
+})();
+</script>
+</body>
+</html>
