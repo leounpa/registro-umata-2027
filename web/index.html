@@ -404,7 +404,7 @@ async function cargarAdmin(){
       return '<div class="user-row' + (activo ? '' : ' inactivo') + '"><div class="datos"><b>' + esc(u.EMAIL) + '</b>' +
         '<span class="rol">' + esc(u.NOMBRE || '') + ' · ' + esc(u.ROL) + ' · ' + esc(activo ? 'ACTIVO' : u.ESTADO) + '</span>' +
         '<span class="cod">' + esc(u.CODIGO) + '</span></div>' +
-        (esDueno ? '<span class="pill ok">Dueño</span>' : '<button type="button" class="btn danger small" data-quitar="' + esc(u.EMAIL) + '">Quitar</button>') +
+        (esDueno ? '<span class="pill ok">Dueño</span>' : (activo ? '<button type="button" class="btn danger small" data-quitar="' + esc(u.EMAIL) + '">Quitar</button>' : '<span class="pill">Inactivo</span>')) +
         '</div>';
     }).join('') || '<div class="empty">Sin usuarios.</div>';
   } catch(e){
