@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -122,17 +122,17 @@ textarea{min-height:84px;resize:vertical}
       <img src="icons/logo.png" alt="UMATA" class="brandLogo">
       <div>
         <h1>REGISTRO UMATA</h1>
-        <div class="sub">Registro de campo Â· funciona sin internet Â· <span id="appVer">v3</span></div>
+        <div class="sub">Registro de campo · funciona sin internet · <span id="appVer">v3</span></div>
       </div>
     </div>
     <div class="hdActions">
-      <span class="chip info" id="syncChip">Iniciandoâ€¦</span>
-      <button type="button" class="chip btn-chip" id="btnLoginTop">Iniciar sesiÃ³n</button>
+      <span class="chip info" id="syncChip">Iniciando…</span>
+      <button type="button" class="chip btn-chip" id="btnLoginTop">Iniciar sesión</button>
       <button type="button" class="chip btn-chip" id="btnSalirTop" style="display:none">Salir</button>
     </div>
   </div>
 </header>
-<div class="net" id="netBar">ðŸ“´ Sin conexiÃ³n. Puedes seguir registrando: los datos y fotos quedan guardados en este dispositivo y se suben solos cuando vuelva internet.</div>
+<div class="net" id="netBar">📴 Sin conexión. Puedes seguir registrando: los datos y fotos quedan guardados en este dispositivo y se suben solos cuando vuelva internet.</div>
 
 <div class="tabs">
   <button class="tab on" id="tabForm">Registrar</button>
@@ -146,23 +146,23 @@ textarea{min-height:84px;resize:vertical}
     <img src="icons/logo.png" alt="UMATA" class="loginLogo">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
       <h2 style="margin-bottom:12px">Acceso a REGISTRO UMATA</h2>
-      <button type="button" class="btn ghost small" id="btnCerrarLogin" title="Cerrar">âœ•</button>
+      <button type="button" class="btn ghost small" id="btnCerrarLogin" title="Cerrar">✕</button>
     </div>
     <div class="field">
-      <label for="loginEmail">Correo electrÃ³nico</label>
+      <label for="loginEmail">Correo electrónico</label>
       <input id="loginEmail" type="email" placeholder="correo@ejemplo.com" autocomplete="username">
     </div>
     <div class="field">
-      <label for="loginCodigo">CÃ³digo de acceso</label>
+      <label for="loginCodigo">Código de acceso</label>
       <input id="loginCodigo" type="text" placeholder="Ej: A3K9MQ" autocomplete="one-time-code" style="text-transform:uppercase;letter-spacing:2px">
     </div>
     <button type="button" class="btn primary" id="btnLogin">Entrar</button>
-    <div class="hint" id="loginMsg" style="margin-top:8px">Ingresa con el correo autorizado y el cÃ³digo que te llegÃ³ por correo.</div>
+    <div class="hint" id="loginMsg" style="margin-top:8px">Ingresa con el correo autorizado y el código que te llegó por correo.</div>
     <details style="margin-top:12px">
-      <summary style="cursor:pointer;font-size:13px;color:var(--azul2);font-weight:600">No tengo acceso: solicitar invitaciÃ³n</summary>
+      <summary style="cursor:pointer;font-size:13px;color:var(--azul2);font-weight:600">No tengo acceso: solicitar invitación</summary>
       <div style="margin-top:8px">
         <input id="solNombre" placeholder="Tu nombre" style="margin-bottom:6px">
-        <input id="solTelefono" placeholder="TelÃ©fono" style="margin-bottom:6px">
+        <input id="solTelefono" placeholder="Teléfono" style="margin-bottom:6px">
         <input id="solCorreg" placeholder="Corregimiento" style="margin-bottom:6px">
         <button type="button" class="btn ghost small" id="btnSolicitar">Enviar solicitud al administrador</button>
       </div>
@@ -177,12 +177,12 @@ textarea{min-height:84px;resize:vertical}
   <section id="viewForm" class="view on">
     <div id="formBox"></div>
     <div class="card" id="cardFotos">
-      <h2>Evidencias fotogrÃ¡ficas</h2>
+      <h2>Evidencias fotográficas</h2>
       <input type="file" id="fotoInput" accept="image/*" capture="environment" multiple hidden>
       <input type="file" id="fotoInputMulti" accept="image/*" multiple hidden>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button type="button" class="btn blue" id="btnFoto">ðŸ“· Tomar foto</button>
-        <button type="button" class="btn ghost" id="btnFotoMulti">ðŸ–¼ï¸ Elegir varias fotos</button>
+        <button type="button" class="btn blue" id="btnFoto">📷 Tomar foto</button>
+        <button type="button" class="btn ghost" id="btnFotoMulti">🖼️ Elegir varias fotos</button>
       </div>
       <div class="hint" style="margin-top:8px">Desde "Elegir varias fotos" puedes seleccionar las 3 evidencias de una sola vez. Se comprimen en el celular y quedan en cola; se suben solas a tu carpeta de Drive al guardar (o al volver internet).</div>
       <div class="fotos" id="fotosPrev"></div>
@@ -192,40 +192,40 @@ textarea{min-height:84px;resize:vertical}
   <!-- ============ LISTA ============ -->
   <section id="viewList" class="view">
     <div class="card">
-      <input type="search" id="q" placeholder="Buscar por nombre, cÃ©dula, ID, corregimientoâ€¦">
+      <input type="search" id="q" placeholder="Buscar por nombre, cédula, ID, corregimiento…">
       <div style="margin-top:8px;font-size:12px;color:var(--gris)" id="listInfo"></div>
     </div>
-    <div id="listBox"><div class="empty">Cargando registrosâ€¦</div></div>
+    <div id="listBox"><div class="empty">Cargando registros…</div></div>
   </section>
 
   <!-- ============ AJUSTES ============ -->
   <section id="viewCfg" class="view">
     <div class="card">
-      <h2>ConexiÃ³n con tu Google (Apps Script)</h2>
+      <h2>Conexión con tu Google (Apps Script)</h2>
       <div class="field" style="margin-bottom:10px">
-        <label for="cfgApi">URL de la aplicaciÃ³n web (termina en <code>/exec</code>)</label>
-        <input id="cfgApi" type="url" placeholder="https://script.google.com/macros/s/â€¦/exec" autocomplete="off">
+        <label for="cfgApi">URL de la aplicación web (termina en <code>/exec</code>)</label>
+        <input id="cfgApi" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
       </div>
       <div class="field" style="margin-bottom:10px">
         <label for="cfgPin">PIN (solo si lo configuraste en el script)</label>
         <input id="cfgPin" type="text" inputmode="numeric" placeholder="Opcional" autocomplete="off">
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button type="button" class="btn blue small" id="btnCfgGuardar">Guardar conexiÃ³n</button>
-        <button type="button" class="btn ghost small" id="btnCfgProbar">Probar conexiÃ³n</button>
+        <button type="button" class="btn blue small" id="btnCfgGuardar">Guardar conexión</button>
+        <button type="button" class="btn ghost small" id="btnCfgProbar">Probar conexión</button>
       </div>
-      <div class="hint" style="margin-top:8px">La URL sale al implementar <code>Codigo.gs</code> como AplicaciÃ³n web en script.google.com. Se guarda solo en este dispositivo.</div>
+      <div class="hint" style="margin-top:8px">La URL sale al implementar <code>Codigo.gs</code> como Aplicación web en script.google.com. Se guarda solo en este dispositivo.</div>
       <div id="cfgEstado" style="margin-top:8px;font-size:13px"></div>
     </div>
     <div class="card">
-      <h2>SincronizaciÃ³n</h2>
+      <h2>Sincronización</h2>
       <div id="cfgPend" style="font-size:13px;margin-bottom:10px"></div>
-      <button type="button" class="btn primary" id="btnSync">ðŸ”„ Sincronizar ahora</button>
-      <div class="hint" style="margin-top:8px">La app intenta sincronizar sola al guardar, al abrir y cada vez que vuelve el internet. TambiÃ©n puedes hacerlo aquÃ­.</div>
+      <button type="button" class="btn primary" id="btnSync">🔄 Sincronizar ahora</button>
+      <div class="hint" style="margin-top:8px">La app intenta sincronizar sola al guardar, al abrir y cada vez que vuelve el internet. También puedes hacerlo aquí.</div>
     </div>
     <div class="card">
       <h2>Acerca de</h2>
-      <div class="hint">REGISTRO UMATA Â· PWA offline-first. Guarda en este dispositivo (IndexedDB) y sube a Google Sheets (<code>REGISTRO_CAMPO</code>) y Google Drive (carpeta de evidencias) usando tu Web App de Apps Script.</div>
+      <div class="hint">REGISTRO UMATA · PWA offline-first. Guarda en este dispositivo (IndexedDB) y sube a Google Sheets (<code>REGISTRO_CAMPO</code>) y Google Drive (carpeta de evidencias) usando tu Web App de Apps Script.</div>
     </div>
   </section>
   <!-- ============ ADMIN ============ -->
@@ -234,37 +234,37 @@ textarea{min-height:84px;resize:vertical}
       <h2>Mi cuenta</h2>
       <div id="miCuenta" style="font-size:13px;margin-bottom:10px"></div>
       <div class="field" style="margin-bottom:8px">
-        <label for="nuevoCodigo">Nuevo cÃ³digo de acceso</label>
+        <label for="nuevoCodigo">Nuevo código de acceso</label>
         <input id="nuevoCodigo" maxlength="12" placeholder="Ej: M4T7KP" autocomplete="new-password" style="text-transform:uppercase;letter-spacing:2px">
       </div>
       <div class="field" style="margin-bottom:8px">
-        <label for="nuevoCodigo2">Repite el cÃ³digo</label>
-        <input id="nuevoCodigo2" maxlength="12" placeholder="Repite el cÃ³digo" autocomplete="new-password" style="text-transform:uppercase;letter-spacing:2px">
+        <label for="nuevoCodigo2">Repite el código</label>
+        <input id="nuevoCodigo2" maxlength="12" placeholder="Repite el código" autocomplete="new-password" style="text-transform:uppercase;letter-spacing:2px">
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button type="button" class="btn blue small" id="btnCambiarCodigo">Cambiar cÃ³digo</button>
-        <button type="button" class="btn ghost small" id="btnSalir">Cerrar sesiÃ³n</button>
+        <button type="button" class="btn blue small" id="btnCambiarCodigo">Cambiar código</button>
+        <button type="button" class="btn ghost small" id="btnSalir">Cerrar sesión</button>
       </div>
       <div id="cuentaMsg" class="hint" style="margin-top:8px"></div>
     </div>
     <div class="card">
       <h2>Usuarios con acceso</h2>
-      <div id="adminUsers"><div class="empty">Cargandoâ€¦</div></div>
+      <div id="adminUsers"><div class="empty">Cargando…</div></div>
     </div>
     <div class="card">
       <h2>Invitar usuario</h2>
       <div class="grid">
-        <div class="field full"><label for="admEmail">Correo electrÃ³nico</label><input id="admEmail" type="email" placeholder="correo@ejemplo.com"></div>
+        <div class="field full"><label for="admEmail">Correo electrónico</label><input id="admEmail" type="email" placeholder="correo@ejemplo.com"></div>
         <div class="field full"><label for="admNombre">Nombre</label><input id="admNombre" placeholder="Nombre de la persona"></div>
         <div class="field"><label for="admRol">Rol</label><select id="admRol"><option value="USUARIO">Usuario</option><option value="ADMIN">Administrador</option></select></div>
       </div>
-      <button type="button" class="btn blue" id="btnInvitar" style="margin-top:10px">âœ‰ï¸ Invitar y enviar correo</button>
+      <button type="button" class="btn blue" id="btnInvitar" style="margin-top:10px">✉️ Invitar y enviar correo</button>
       <div id="admMsg" class="hint" style="margin-top:8px"></div>
     </div>
     <div class="card">
       <h2>Invitar administrador</h2>
       <div class="field" style="margin-bottom:8px"><label for="admEmailAdmin">Correo del administrador</label><input id="admEmailAdmin" type="email" placeholder="correo@ejemplo.com"></div>
-      <button type="button" class="btn blue" id="btnInvitarAdmin">âœ‰ï¸ Invitar como administrador</button>
+      <button type="button" class="btn blue" id="btnInvitarAdmin">✉️ Invitar como administrador</button>
       <div id="admMsgAdmin" class="hint" style="margin-top:8px"></div>
     </div>
   </section>
@@ -277,8 +277,8 @@ textarea{min-height:84px;resize:vertical}
 
 <script>
 /* ================================================================
- * CONFIGURACIÃ“N INICIAL (opcional): si editas este archivo antes de
- * publicarlo, puedes dejar la URL de tu Apps Script aquÃ­.
+ * CONFIGURACIÓN INICIAL (opcional): si editas este archivo antes de
+ * publicarlo, puedes dejar la URL de tu Apps Script aquí.
  * ================================================================ */
 var CONFIG_URL_DEFECTO = 'https://script.google.com/macros/s/AKfycbwPuSDlecXWx2_2Zph678pUmD-nTDnV9ZQkFXT0QhDTQ9QBmmywPcY1KSm0MYFns5Ba3Q/exec';
 var CONFIG_PIN_DEFECTO = '';
@@ -288,31 +288,31 @@ var CAMPOS = [
   {sec:'Datos del productor'},
   {k:'CORREGIMIENTO', l:'Corregimiento', t:'select', req:true, src:'corregimientos'},
   {k:'NOMBRE_COMPLETO', l:'Nombre completo', t:'text', req:true, ph:'Nombres y apellidos'},
-  {k:'IDENTIFICACION_CC', l:'IdentificaciÃ³n (C.C.)', t:'tel', req:true, ph:'NÃºmero de cÃ©dula'},
-  {k:'EDAD', l:'Edad', t:'number', ph:'AÃ±os'},
-  {k:'GENERO', l:'GÃ©nero', t:'select', opts:['','F','M']},
-  {k:'TELEFONO', l:'TelÃ©fono', t:'tel', ph:'Celular / fijo'},
-  {k:'CORREO_ELECTRONICO', l:'Correo electrÃ³nico', t:'email', ph:'correo@ejemplo.com'},
-  {k:'AFRO', l:'Â¿Se reconoce afro?', t:'select', opts:['','SI','NO']},
-  {k:'PERTENECE_ASOCIACION', l:'Â¿Pertenece a asociaciÃ³n?', t:'select', opts:['','SI','NO']},
-  {k:'NOMBRE_ASOCIACION', l:'Nombre de la asociaciÃ³n', t:'text'},
+  {k:'IDENTIFICACION_CC', l:'Identificación (C.C.)', t:'tel', req:true, ph:'Número de cédula'},
+  {k:'EDAD', l:'Edad', t:'number', ph:'Años'},
+  {k:'GENERO', l:'Género', t:'select', opts:['','F','M']},
+  {k:'TELEFONO', l:'Teléfono', t:'tel', ph:'Celular / fijo'},
+  {k:'CORREO_ELECTRONICO', l:'Correo electrónico', t:'email', ph:'correo@ejemplo.com'},
+  {k:'AFRO', l:'¿Se reconoce afro?', t:'select', opts:['','SI','NO']},
+  {k:'PERTENECE_ASOCIACION', l:'¿Pertenece a asociación?', t:'select', opts:['','SI','NO']},
+  {k:'NOMBRE_ASOCIACION', l:'Nombre de la asociación', t:'text'},
   {k:'CONSEJO_COMUNITARIO_AFRO', l:'Consejo comunitario afro', t:'text'},
-  {k:'TRANSFORMACION_ALIMENTOS', l:'Â¿Transforma alimentos?', t:'select', opts:['','SI','NO']},
+  {k:'TRANSFORMACION_ALIMENTOS', l:'¿Transforma alimentos?', t:'select', opts:['','SI','NO']},
 
-  {sec:'Finca y producciÃ³n'},
+  {sec:'Finca y producción'},
   {k:'VEREDA_SECTOR', l:'Vereda / sector', t:'text'},
   {k:'NOMBRE_FINCA_PREDIO', l:'Nombre de la finca / predio', t:'text'},
-  {k:'AREA_PREDIO', l:'Ãrea del predio', t:'number'},
-  {k:'UNIDAD_AREA', l:'Unidad de Ã¡rea', t:'select', opts:['','HectÃ¡reas','Metros cuadrados','Fanegadas','Plazas']},
-  {k:'TIPO_CULTIVO', l:'Tipo de cultivo', t:'text', list:'cultivos', ph:'Ej: CafÃ©, plÃ¡tano, frutas'},
-  {k:'TIEMPO_CULTIVO', l:'Tiempo del cultivo', t:'text', ph:'Ej: 3 aÃ±os'},
-  {k:'__GPS', l:'UbicaciÃ³n GPS', t:'gps', full:true},
+  {k:'AREA_PREDIO', l:'Área del predio', t:'number'},
+  {k:'UNIDAD_AREA', l:'Unidad de área', t:'select', opts:['','Hectáreas','Metros cuadrados','Fanegadas','Plazas']},
+  {k:'TIPO_CULTIVO', l:'Tipo de cultivo', t:'text', list:'cultivos', ph:'Ej: Café, plátano, frutas'},
+  {k:'TIEMPO_CULTIVO', l:'Tiempo del cultivo', t:'text', ph:'Ej: 3 años'},
+  {k:'__GPS', l:'Ubicación GPS', t:'gps', full:true},
 
-  {sec:'Visita tÃ©cnica'},
+  {sec:'Visita técnica'},
   {k:'FECHA_VERIFICACION', l:'Fecha y hora de visita', t:'datetime'},
   {k:'PUNTAJE', l:'Puntaje', t:'number'},
   {k:'PERSONAL_RESPONSABLE', l:'Personal responsable', t:'text', list:'personal'},
-  {k:'N_ACTA_VISITA', l:'N.Âº acta de visita', t:'text'},
+  {k:'N_ACTA_VISITA', l:'N.º acta de visita', t:'text'},
   {k:'OBSERVACIONES', l:'Observaciones', t:'textarea', full:true}
 ];
 
@@ -320,11 +320,11 @@ var CORREG_DEFECTO = ['SALADITO','LA_BUITRERA','VILLACARMELO','EL_HORMIGUERO','G
 
 /* ================== Estado global ================== */
 var CFG = {api:'', pin:''};
-var USER = null;         // {email, codigo, nombre, rol} del usuario que entrÃ³
+var USER = null;         // {email, codigo, nombre, rol} del usuario que entró
 var BOOT = {corregimientos:CORREG_DEFECTO.slice(), personal:[], cultivos:[], hoy:''};
 var FOTOS = [];          // fotos del formulario actual
-var EDIT_ID = null;      // ID del registro que se estÃ¡ editando (null = nuevo)
-var LISTA_ACTUAL = [];    // Ãºltimos registros cargados en la lista
+var EDIT_ID = null;      // ID del registro que se está editando (null = nuevo)
+var LISTA_ACTUAL = [];    // últimos registros cargados en la lista
 var GUARDANDO = false;
 var sincronizando = false;
 var formTouched = false;
@@ -365,7 +365,7 @@ function tx(store, mode, fn){
       var t = db.transaction(store, mode), os = t.objectStore(store), req = fn(os);
       t.oncomplete = function(){ resolve(req ? req.result : undefined); };
       t.onerror = function(){ reject(t.error); };
-      t.onabort = function(){ reject(t.error || new Error('TransacciÃ³n cancelada')); };
+      t.onabort = function(){ reject(t.error || new Error('Transacción cancelada')); };
     });
   });
 }
@@ -374,7 +374,7 @@ function dbGet(store, key){ return tx(store, 'readonly', function(os){ return os
 function dbPut(store, val){ return tx(store, 'readwrite', function(os){ return os.put(val); }); }
 function dbDel(store, key){ return tx(store, 'readwrite', function(os){ return os.delete(key); }); }
 
-/* ================== Persistencia de configuraciÃ³n ================== */
+/* ================== Persistencia de configuración ================== */
 function cargarCfg(){
   try {
     var c = JSON.parse(localStorage.getItem('umata_cfg') || '{}');
@@ -391,7 +391,7 @@ function cargarUser(){ try { USER = JSON.parse(localStorage.getItem('umata_user'
 function guardarUser(u){ USER = u; try { localStorage.setItem('umata_user', u ? JSON.stringify(u) : ''); } catch(e){} }
 function mostrarLogin(msg){
   $('loginOverlay').classList.remove('oculto');
-  $('loginMsg').textContent = msg || 'Ingresa con el correo autorizado y el cÃ³digo que te llegÃ³ por correo.';
+  $('loginMsg').textContent = msg || 'Ingresa con el correo autorizado y el código que te llegó por correo.';
   if (USER && USER.email) $('loginEmail').value = USER.email;
   setTimeout(function(){ try { (USER ? $('loginCodigo') : $('loginEmail')).focus(); } catch(e){} }, 100);
 }
@@ -407,15 +407,15 @@ function cerrarSesion(msg){
 async function entrar(){
   var email = ($('loginEmail').value || '').trim().toLowerCase();
   var codigo = ($('loginCodigo').value || '').trim();
-  if (!email || !codigo) { $('loginMsg').textContent = 'Escribe tu correo y tu cÃ³digo de acceso.'; return; }
-  var b = $('btnLogin'); b.disabled = true; b.innerHTML = '<span class="spinner"></span> Verificandoâ€¦';
+  if (!email || !codigo) { $('loginMsg').textContent = 'Escribe tu correo y tu código de acceso.'; return; }
+  var b = $('btnLogin'); b.disabled = true; b.innerHTML = '<span class="spinner"></span> Verificando…';
   try {
     var r = await apiGet({action:'acceso', email: email, codigo: codigo});
     if (!r || !r.ok) throw new Error((r && r.error) || 'No se pudo verificar el acceso');
     guardarUser({email: email, codigo: codigo, nombre: r.nombre, rol: r.rol});
     ocultarLogin(); actualizarAdmin();
     if ($('viewList').classList.contains('on')) cargarLista();    $('loginCodigo').value = '';
-    banner('ok', 'ðŸ‘‹ Bienvenido(a) <b>' + esc(r.nombre || email) + '</b>' + (r.rol === 'ADMIN' ? ' (administrador)' : '') + '.');
+    banner('ok', '👋 Bienvenido(a) <b>' + esc(r.nombre || email) + '</b>' + (r.rol === 'ADMIN' ? ' (administrador)' : '') + '.');
     if (CFG.api && navigator.onLine) {
       try {
         var bo = await apiGet({action:'bootstrap'});
@@ -433,11 +433,11 @@ async function entrar(){
 }
 async function solicitar(){
   var email = ($('loginEmail').value || '').trim().toLowerCase();
-  if (!email) { $('loginMsg').textContent = 'Escribe primero tu correo electrÃ³nico.'; return; }
+  if (!email) { $('loginMsg').textContent = 'Escribe primero tu correo electrónico.'; return; }
   var b = $('btnSolicitar'); b.disabled = true;
   try {
     var r = await apiGet({action:'solicitar', email: email, nombre: $('solNombre').value, telefono: $('solTelefono').value, corregimiento: $('solCorreg').value});
-    $('loginMsg').textContent = (r && r.ok) ? 'âœ… Solicitud enviada al administrador. Cuando te autorice te llegarÃ¡ la invitaciÃ³n por correo.' : ((r && r.error) || 'No se pudo enviar la solicitud');
+    $('loginMsg').textContent = (r && r.ok) ? '✅ Solicitud enviada al administrador. Cuando te autorice te llegará la invitación por correo.' : ((r && r.error) || 'No se pudo enviar la solicitud');
   } catch(e){ $('loginMsg').textContent = e.message || String(e); }
   finally { b.disabled = false; }
 }
@@ -453,7 +453,7 @@ function actualizarAdmin(){
 }
 async function cargarAdmin(){
   if (!USER || USER.rol !== 'ADMIN') return;
-  $('adminUsers').innerHTML = '<div class="empty">Cargandoâ€¦</div>';
+  $('adminUsers').innerHTML = '<div class="empty">Cargando…</div>';
   try {
     var r = await apiGet({action:'usuarios'});
     if (!r || !r.ok) throw new Error((r && r.error) || 'Error');
@@ -462,17 +462,17 @@ async function cargarAdmin(){
       var esDueno = String(u.EMAIL).toLowerCase() === 'leounpa@gmail.com';
       var activo = String(u.ESTADO).toUpperCase() === 'ACTIVO';
       var esAdmin = String(u.ROL).toUpperCase() === 'ADMIN';
-      var controles = esDueno ? '<span class="pill ok">DueÃ±o</span>' :
+      var controles = esDueno ? '<span class="pill ok">Dueño</span>' :
         '<div class="user-actions">' +
           '<select class="mini-select" data-rol-user="' + esc(u.EMAIL) + '">' +
             '<option value="USUARIO"' + (esAdmin ? '' : ' selected') + '>Usuario</option>' +
             '<option value="ADMIN"' + (esAdmin ? ' selected' : '') + '>Administrador</option>' +
           '</select>' +
           '<button type="button" class="btn small ' + (activo ? 'danger' : 'blue') + '" data-estado-user="' + esc(u.EMAIL) + '" data-estado="' + (activo ? 'INACTIVO' : 'ACTIVO') + '">' + (activo ? 'Desactivar' : 'Activar') + '</button>' +
-          '<button type="button" class="btn danger small" data-borrar-user="' + esc(u.EMAIL) + '">ðŸ—‘ï¸ Eliminar</button>' +
+          '<button type="button" class="btn danger small" data-borrar-user="' + esc(u.EMAIL) + '">🗑️ Eliminar</button>' +
         '</div>';
       return '<div class="user-row' + (activo ? '' : ' inactivo') + '"><div class="datos"><b>' + esc(u.EMAIL) + '</b>' +
-        '<span class="rol">' + esc(u.NOMBRE || '') + ' Â· ' + esc(u.ROL) + ' Â· ' + esc(activo ? 'ACTIVO' : u.ESTADO) + '</span>' +
+        '<span class="rol">' + esc(u.NOMBRE || '') + ' · ' + esc(u.ROL) + ' · ' + esc(activo ? 'ACTIVO' : u.ESTADO) + '</span>' +
         '<span class="cod">' + esc(u.CODIGO) + '</span></div>' + controles + '</div>';
     }).join('') || '<div class="empty">Sin usuarios.</div>';
   } catch(e){
@@ -483,13 +483,13 @@ async function invitarUsuario(email, nombre, rol, msgId, btnId){
   email = (email || '').trim().toLowerCase();
   if (!email) { $(msgId).textContent = 'Escribe el correo a invitar.'; return; }
   var b = $(btnId); b.disabled = true;
-  $(msgId).textContent = 'Enviando invitaciÃ³nâ€¦';
+  $(msgId).textContent = 'Enviando invitación…';
   try {
     var r = await apiGet({action:'usuarioAgregar', nuevoEmail: email, nombre: nombre, rol: rol});
     if (!r || !r.ok) throw new Error((r && r.error) || 'Error');
-    $(msgId).innerHTML = 'âœ… <b>' + esc(r.email) + '</b> autorizado como ' + esc(r.rol) +
-      (r.invitacionEnviada ? '. InvitaciÃ³n enviada por correo.' : ' (no se pudo enviar el correo: ' + esc(r.emailError || '') + ').') +
-      ' CÃ³digo: <b>' + esc(r.codigo) + '</b>';
+    $(msgId).innerHTML = '✅ <b>' + esc(r.email) + '</b> autorizado como ' + esc(r.rol) +
+      (r.invitacionEnviada ? '. Invitación enviada por correo.' : ' (no se pudo enviar el correo: ' + esc(r.emailError || '') + ').') +
+      ' Código: <b>' + esc(r.codigo) + '</b>';
     $('admEmail').value = ''; $('admNombre').value = '';
     cargarAdmin();
   } catch(e){ $(msgId).textContent = e.message || String(e); }
@@ -502,34 +502,34 @@ $('loginCodigo').addEventListener('keydown', function(e){ if (e.key === 'Enter')
 $('btnSolicitar').addEventListener('click', solicitar);
 function renderCuenta(){
   $('miCuenta').innerHTML = USER
-    ? '<b>' + esc(USER.email) + '</b> Â· ' + esc(USER.nombre || '') + ' Â· ' + esc(USER.rol) + '<br><span class="hint">La sesiÃ³n queda guardada en este dispositivo: al cerrar la app no tienes que volver a entrar.</span>'
+    ? '<b>' + esc(USER.email) + '</b> · ' + esc(USER.nombre || '') + ' · ' + esc(USER.rol) + '<br><span class="hint">La sesión queda guardada en este dispositivo: al cerrar la app no tienes que volver a entrar.</span>'
     : '';
 }
 $('btnCambiarCodigo').addEventListener('click', async function(){
   var c1 = ($('nuevoCodigo').value || '').trim().toUpperCase();
   var c2 = ($('nuevoCodigo2').value || '').trim().toUpperCase();
-  if (c1 !== c2) { $('cuentaMsg').textContent = 'Los cÃ³digos no coinciden.'; return; }
-  if (!/^[A-Z0-9]{4,12}$/.test(c1)) { $('cuentaMsg').textContent = 'Usa entre 4 y 12 letras o nÃºmeros.'; return; }
-  $('cuentaMsg').textContent = 'Cambiandoâ€¦';
+  if (c1 !== c2) { $('cuentaMsg').textContent = 'Los códigos no coinciden.'; return; }
+  if (!/^[A-Z0-9]{4,12}$/.test(c1)) { $('cuentaMsg').textContent = 'Usa entre 4 y 12 letras o números.'; return; }
+  $('cuentaMsg').textContent = 'Cambiando…';
   var r = await apiGet({action:'cambiarCodigo', codigoNuevo: c1}).catch(function(e){ return {ok:false, error:e.message}; });
-  if (!r || !r.ok) { $('cuentaMsg').textContent = (r && r.error) || 'No se pudo cambiar el cÃ³digo'; return; }
+  if (!r || !r.ok) { $('cuentaMsg').textContent = (r && r.error) || 'No se pudo cambiar el código'; return; }
   USER.codigo = c1; guardarUser(USER);
   $('nuevoCodigo').value = ''; $('nuevoCodigo2').value = '';
-  $('cuentaMsg').textContent = 'âœ… CÃ³digo cambiado. Ãšsalo la prÃ³xima vez que entres.';
+  $('cuentaMsg').textContent = '✅ Código cambiado. Úsalo la próxima vez que entres.';
 });
 $('btnLoginTop').addEventListener('click', function(){ mostrarLogin(); });
 $('btnCerrarLogin').addEventListener('click', function(){ ocultarLogin(); });
 $('btnSalir').addEventListener('click', function(){
-  if (confirm('Â¿Cerrar sesiÃ³n en este dispositivo?')) { cerrarSesion(); cambiarTab('form'); }
+  if (confirm('¿Cerrar sesión en este dispositivo?')) { cerrarSesion(); cambiarTab('form'); }
 });
 $('btnSalirTop').addEventListener('click', function(){
-  if (confirm('Â¿Cerrar sesiÃ³n en este dispositivo?')) { cerrarSesion(); cambiarTab('form'); }
+  if (confirm('¿Cerrar sesión en este dispositivo?')) { cerrarSesion(); cambiarTab('form'); }
 });
 $('adminUsers').addEventListener('click', async function(e){
   var borrar = e.target.closest('[data-borrar-user]');
   if (borrar){
     var emailB = borrar.dataset.borrarUser;
-    if (!confirm('Â¿Eliminar a ' + emailB + '? Ya no tendrÃ¡ vÃ­nculo con la aplicaciÃ³n. Si lo vuelves a invitar, entrarÃ¡ con el rol que le asignes.')) return;
+    if (!confirm('¿Eliminar a ' + emailB + '? Ya no tendrá vínculo con la aplicación. Si lo vuelves a invitar, entrará con el rol que le asignes.')) return;
     borrar.disabled = true;
     try {
       var rb = await apiGet({action:'usuarioBorrar', usuarioEmail: emailB});
@@ -583,7 +583,7 @@ function apiGet(params){
       if (data && data.ok === false && /No autorizado/.test(String(data.error || ''))) cerrarSesion(String(data.error));
       resolve(data);
     };
-    s.onerror = function(){ limpiar(); reject(new Error('Sin conexiÃ³n con la API (revisa la URL o internet)')); };
+    s.onerror = function(){ limpiar(); reject(new Error('Sin conexión con la API (revisa la URL o internet)')); };
     document.head.appendChild(s);
   });
 }
@@ -597,7 +597,7 @@ function apiPost(body){
   });
 }
 
-/* ================== Formulario: construcciÃ³n ================== */
+/* ================== Formulario: construcción ================== */
 function renderForm(){
   var html = '', sec = '';
   CAMPOS.forEach(function(c){
@@ -613,7 +613,7 @@ function renderForm(){
   $('formBox').addEventListener('input', function(){ formTouched = true; }, {once:true});
   setVal('FECHA_VERIFICACION', fechaHoraLocal());
   var fv = document.querySelector('[data-k="FECHA_VERIFICACION"]');
-  if (fv && !(USER && USER.rol === 'ADMIN')){ fv.disabled = true; fv.title = 'Se llena automÃ¡ticamente. Solo el administrador puede cambiarla.'; }
+  if (fv && !(USER && USER.rol === 'ADMIN')){ fv.disabled = true; fv.title = 'Se llena automáticamente. Solo el administrador puede cambiarla.'; }
 }
 function campoHtml(c){
   var id = 'f_' + c.k;
@@ -623,18 +623,18 @@ function campoHtml(c){
   if (c.t === 'select'){
     var opts = (c.opts || BOOT[c.src] || []);
     var esSrc = !c.opts;
-    ctrl = '<select id="' + id + '" data-k="' + c.k + '"><option value="">Seleccionarâ€¦</option>' +
+    ctrl = '<select id="' + id + '" data-k="' + c.k + '"><option value="">Seleccionar…</option>' +
       opts.filter(function(o){ return o !== ''; }).map(function(o){ return '<option value="' + esc(o) + '">' + esc(o) + '</option>'; }).join('') +
-      (esSrc ? '<option value="__OTRO">Otro (escribir)â€¦</option>' : '') + '</select>';
+      (esSrc ? '<option value="__OTRO">Otro (escribir)…</option>' : '') + '</select>';
     if (esSrc) ctrl += '<input id="' + id + '_otro" style="display:none;margin-top:6px" placeholder="Escribe el valor">';
   } else if (c.t === 'textarea'){
     ctrl = '<textarea id="' + id + '" data-k="' + c.k + '" placeholder="' + esc(c.ph || '') + '"></textarea>';
   } else if (c.t === 'gps'){
     return '<div class="' + cls + '">' + lbl +
-      '<div class="gps-row"><button type="button" class="btn light small" id="btnGPS">ðŸ“ Capturar mi ubicaciÃ³n</button>' +
-      '<span class="pill" id="gpsPill">Sin ubicaciÃ³n</span></div>' +
+      '<div class="gps-row"><button type="button" class="btn light small" id="btnGPS">📍 Capturar mi ubicación</button>' +
+      '<span class="pill" id="gpsPill">Sin ubicación</span></div>' +
       '<input type="hidden" id="f_LATITUD"><input type="hidden" id="f_LONGITUD"><input type="hidden" id="f_ALTITUD_MSNM"><input type="hidden" id="f_UBICACION_GPS">' +
-      '<div class="hint">Usa el GPS del celular para llenar latitud, longitud y altitud. Funciona sin internet: espera unos segundos hasta que la precisiÃ³n mejore.</div></div>';
+      '<div class="hint">Usa el GPS del celular para llenar latitud, longitud y altitud. Funciona sin internet: espera unos segundos hasta que la precisión mejore.</div></div>';
   } else {
     var type = c.t === 'number' ? 'number' : (c.t === 'date' ? 'date' : (c.t === 'datetime' ? 'datetime-local' : (c.t === 'email' ? 'email' : (c.t === 'tel' ? 'tel' : 'text'))));
     var extra = '';
@@ -701,7 +701,7 @@ function capturarGPS(){
   if (gpsWatchId != null && navigator.geolocation.clearWatch){ try { navigator.geolocation.clearWatch(gpsWatchId); } catch(e){} gpsWatchId = null; }
   if (gpsTimer){ clearTimeout(gpsTimer); gpsTimer = null; }
   var mejor = null;
-  pill.className = 'pill'; pill.textContent = 'Buscando seÃ±al GPSâ€¦';
+  pill.className = 'pill'; pill.textContent = 'Buscando señal GPS…';
   function terminar(err){
     if (gpsTimer){ clearTimeout(gpsTimer); gpsTimer = null; }
     if (gpsWatchId != null && navigator.geolocation.clearWatch){ try { navigator.geolocation.clearWatch(gpsWatchId); } catch(e){} gpsWatchId = null; }
@@ -713,19 +713,19 @@ function capturarGPS(){
       $('f_LATITUD').value = la; $('f_LONGITUD').value = lo; $('f_ALTITUD_MSNM').value = alt;
       $('f_UBICACION_GPS').value = 'https://maps.google.com/?q=' + la + ',' + lo;
       pill.className = 'pill ok';
-      pill.textContent = la + ', ' + lo + (acc != null ? ' Â· Â±' + acc + ' m' : '') + (alt !== '' ? ' Â· ' + alt + ' msnm' : '');
+      pill.textContent = la + ', ' + lo + (acc != null ? ' · ±' + acc + ' m' : '') + (alt !== '' ? ' · ' + alt + ' msnm' : '');
       formTouched = true;
     } else {
       pill.className = 'pill warn';
-      pill.textContent = 'No se pudo obtener ubicaciÃ³n' + (err && err.message ? ' (' + err.message + ')' : '');
+      pill.textContent = 'No se pudo obtener ubicación' + (err && err.message ? ' (' + err.message + ')' : '');
     }
   }
   function onPos(pos){
     if (!mejor || (pos.coords.accuracy || 1e9) < (mejor.coords.accuracy || 1e9)) mejor = pos;
     var c = mejor.coords;
     var acc = c.accuracy != null ? Math.round(c.accuracy) : null;
-    pill.textContent = 'Mejorando precisiÃ³nâ€¦' + (acc != null ? ' Â±' + acc + ' m' : '') + (c.altitude != null ? ' Â· ' + c.altitude.toFixed(1) + ' msnm' : '');
-    // si ya es muy precisa (â‰¤8 m) o pasaron 12 s, nos quedamos con la mejor
+    pill.textContent = 'Mejorando precisión…' + (acc != null ? ' ±' + acc + ' m' : '') + (c.altitude != null ? ' · ' + c.altitude.toFixed(1) + ' msnm' : '');
+    // si ya es muy precisa (≤8 m) o pasaron 12 s, nos quedamos con la mejor
     if ((pos.coords.accuracy || 1e9) <= 8) terminar();
   }
   function onErr(err){ if (!mejor) terminar(err); }
@@ -752,7 +752,7 @@ $('fotoInput').addEventListener('change', manejarFotos);
 $('fotoInputMulti').addEventListener('change', manejarFotos);
 function renderFotos(){
   $('fotosPrev').innerHTML = FOTOS.map(function(f, i){
-    return '<div class="thumb"><img src="' + f.dataUrl + '" alt="foto"><button type="button" data-i="' + i + '" title="Quitar">âœ•</button></div>';
+    return '<div class="thumb"><img src="' + f.dataUrl + '" alt="foto"><button type="button" data-i="' + i + '" title="Quitar">✕</button></div>';
   }).join('');
 }
 $('fotosPrev').addEventListener('click', function(e){
@@ -792,20 +792,20 @@ function nuevoIdFoto(idRegistro, i){
 
 /* ================== Guardar (offline-first) ================== */
 $('btnLimpiar').addEventListener('click', function(){
-  if (!confirm('Â¿Limpiar el formulario? Se borrarÃ¡n los datos y las fotos agregadas (no los registros ya guardados).')) return;
+  if (!confirm('¿Limpiar el formulario? Se borrarán los datos y las fotos agregadas (no los registros ya guardados).')) return;
   FOTOS = []; formTouched = false; salirModoEdicion(); renderForm(); refrescarDatalists(); renderFotos(); quitarBanner(); window.scrollTo(0, 0);
 });
 $('btnGuardar').addEventListener('click', guardar);
 
 async function guardar(){
   if (GUARDANDO) return;
-  if (!USER){ banner('warn', 'Inicia sesiÃ³n para poder registrar.'); mostrarLogin(); return; }
+  if (!USER){ banner('warn', 'Inicia sesión para poder registrar.'); mostrarLogin(); return; }
   quitarBanner();
   var datos = formValues();
   datos._nFotos = FOTOS.length;
   var faltan = CAMPOS.filter(function(c){ return c.req && !datos[c.k]; }).map(function(c){ return c.l; });
   if (faltan.length){ banner('err', 'Completa los campos obligatorios: <b>' + esc(faltan.join(', ')) + '</b>'); window.scrollTo(0, 0); return; }
-  if (datos.CORREO_ELECTRONICO && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(datos.CORREO_ELECTRONICO)){ banner('err', 'El correo electrÃ³nico no es vÃ¡lido.'); return; }
+  if (datos.CORREO_ELECTRONICO && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(datos.CORREO_ELECTRONICO)){ banner('err', 'El correo electrónico no es válido.'); return; }
   if (datos.EDAD && (Number(datos.EDAD) < 0 || Number(datos.EDAD) > 120)){ banner('err', 'Revisa la edad.'); return; }
   if (EDIT_ID){
     GUARDANDO = true; setGuardando(true);
@@ -814,7 +814,7 @@ async function guardar(){
       var ed = await apiGet({action:'actualizar', idRegistro: idEditado, datos: JSON.stringify(datos)});
       if (!ed || !ed.ok) throw new Error((ed && ed.error) || 'No se pudo actualizar');
       salirModoEdicion(); renderForm(); refrescarDatalists();
-      banner('ok', 'âœ… Registro <b>' + esc(idEditado) + '</b> actualizado. ' + esc(ed.nota || ''));
+      banner('ok', '✅ Registro <b>' + esc(idEditado) + '</b> actualizado. ' + esc(ed.nota || ''));
       await actualizarUI();
       cambiarTab('list');
     } catch(err){
@@ -834,11 +834,11 @@ async function guardar(){
     }
     var nFotos = FOTOS.length;
     var online = navigator.onLine && !!CFG.api;
-    var colaMsg = !CFG.api ? 'âš ï¸ Falta configurar la URL de la API en <a href="#" id="lnkBannerCfg">Ajustes</a> para que se suba a Google.' :
-      (online ? 'Se estÃ¡ subiendo a tu Google Sheet y Driveâ€¦' : 'Cuando vuelva internet se subirÃ¡ solo a tu Google Sheet y Drive.');
+    var colaMsg = !CFG.api ? '⚠️ Falta configurar la URL de la API en <a href="#" id="lnkBannerCfg">Ajustes</a> para que se suba a Google.' :
+      (online ? 'Se está subiendo a tu Google Sheet y Drive…' : 'Cuando vuelva internet se subirá solo a tu Google Sheet y Drive.');
     banner(online ? 'info' : (CFG.api ? 'ok' : 'warn'),
-      'âœ… Registro <b>' + esc(id) + '</b> guardado en este dispositivo' + (nFotos ? ' con ' + nFotos + ' foto(s)' : '') + '. ' + colaMsg +
-      '<br><a href="#" id="lnkBannerList">Ver en Registros</a> Â· <a href="#" id="lnkBannerCfg">Ajustes</a>');
+      '✅ Registro <b>' + esc(id) + '</b> guardado en este dispositivo' + (nFotos ? ' con ' + nFotos + ' foto(s)' : '') + '. ' + colaMsg +
+      '<br><a href="#" id="lnkBannerList">Ver en Registros</a> · <a href="#" id="lnkBannerCfg">Ajustes</a>');
     FOTOS = []; formTouched = false; renderForm(); refrescarDatalists(); renderFotos();
     window.scrollTo(0, 0);
     await actualizarUI();
@@ -851,14 +851,14 @@ async function guardar(){
 function setGuardando(on){
   var b = $('btnGuardar');
   b.disabled = on;
-  b.innerHTML = on ? '<span class="spinner"></span> Guardandoâ€¦' : 'Guardar registro';
+  b.innerHTML = on ? '<span class="spinner"></span> Guardando…' : 'Guardar registro';
 }
 document.addEventListener('click', function(e){
   if (e.target && e.target.id === 'lnkBannerList'){ e.preventDefault(); cambiarTab('list'); }
   if (e.target && e.target.id === 'lnkBannerCfg'){ e.preventDefault(); cambiarTab('cfg'); }
 });
 
-/* ================== SincronizaciÃ³n ================== */
+/* ================== Sincronización ================== */
 async function enviarRegistro(r){
   try { await apiPost({action:'guardar', idRegistro: r.id, datos: r.datos}); }
   catch (e){ return false; }
@@ -902,7 +902,7 @@ async function sincronizar(){
     }
     try { await refrescarRemoto(); } catch (e){}
     var pend = (await dbAll('registros')).length + (await dbAll('fotos')).length;
-    if (habiaPendiente && pend === 0) banner('ok', 'âœ… SincronizaciÃ³n completa: todo quedÃ³ en tu Google Sheet y tu carpeta de Evidencias.');
+    if (habiaPendiente && pend === 0) banner('ok', '✅ Sincronización completa: todo quedó en tu Google Sheet y tu carpeta de Evidencias.');
   } catch (e){ /* se reintenta luego */ }
   finally {
     sincronizando = false;
@@ -918,15 +918,15 @@ async function actualizarUI(){
   var pend = regs.length + fotos.length;
   var chip = $('syncChip');
   var txt, cls = 'info';
-  if (!USER){ txt = 'ðŸ”’ Sin sesiÃ³n'; cls = 'warn'; }
-  else if (!CFG.api){ txt = 'âš™ï¸ Configura la API'; cls = 'warn'; }
-  else if (sincronizando){ txt = 'ðŸ”„ Sincronizandoâ€¦'; }
-  else if (!navigator.onLine){ txt = 'ðŸ“´ Sin conexiÃ³n' + (pend ? ' Â· ' + pend + ' por subir' : ''); cls = 'warn'; }
-  else if (pend){ txt = 'â³ ' + pend + ' por subir'; cls = 'warn'; }
-  else { txt = 'âœ… Todo sincronizado'; cls = 'ok'; }
+  if (!USER){ txt = '🔒 Sin sesión'; cls = 'warn'; }
+  else if (!CFG.api){ txt = '⚙️ Configura la API'; cls = 'warn'; }
+  else if (sincronizando){ txt = '🔄 Sincronizando…'; }
+  else if (!navigator.onLine){ txt = '📴 Sin conexión' + (pend ? ' · ' + pend + ' por subir' : ''); cls = 'warn'; }
+  else if (pend){ txt = '⏳ ' + pend + ' por subir'; cls = 'warn'; }
+  else { txt = '✅ Todo sincronizado'; cls = 'ok'; }
   chip.textContent = txt; chip.className = 'chip ' + cls;
-  $('tabList').textContent = 'Registros' + (pend ? ' â³' + pend : '');
-  var pendHtml = '<b>' + regs.length + '</b> registro(s) pendiente(s) Â· <b>' + fotos.length + '</b> foto(s) pendiente(s)';
+  $('tabList').textContent = 'Registros' + (pend ? ' ⏳' + pend : '');
+  var pendHtml = '<b>' + regs.length + '</b> registro(s) pendiente(s) · <b>' + fotos.length + '</b> foto(s) pendiente(s)';
   if ($('cfgPend')) $('cfgPend').innerHTML = pendHtml;
 }
 
@@ -942,7 +942,7 @@ async function refrescarRemoto(){
   return r;
 }
 async function cargarLista(){
-  if (!USER){ $('listBox').innerHTML = '<div class="empty">Inicia sesiÃ³n para ver los registros.</div>'; $('listInfo').textContent = ''; return; }
+  if (!USER){ $('listBox').innerHTML = '<div class="empty">Inicia sesión para ver los registros.</div>'; $('listInfo').textContent = ''; return; }
   var q = ($('q').value || '').trim().toLowerCase();
   var pendRegs = [], pendFotos = [], cache = null, remotoErr = null;
   try { pendRegs = await dbAll('registros'); pendFotos = await dbAll('fotos'); cache = await dbGet('cache', 'lista'); } catch (e){}
@@ -976,16 +976,16 @@ async function cargarLista(){
     });
   }
   var info = lista.length + ' registro(s)';
-  if (remotoErr) info += ' Â· mostrando copia local' + (navigator.onLine ? ' (error: ' + (remotoErr.message || remotoErr) + ')' : '');
-  else if (!online) info += ' Â· sin conexiÃ³n (datos guardados en el dispositivo)';
-  if (cache && cache.ts) info += ' Â· actualizado ' + new Date(cache.ts).toLocaleString();
+  if (remotoErr) info += ' · mostrando copia local' + (navigator.onLine ? ' (error: ' + (remotoErr.message || remotoErr) + ')' : '');
+  else if (!online) info += ' · sin conexión (datos guardados en el dispositivo)';
+  if (cache && cache.ts) info += ' · actualizado ' + new Date(cache.ts).toLocaleString();
   $('listInfo').textContent = info;
   renderLista(lista);
 }
 
 function renderLista(regs){
   LISTA_ACTUAL = regs;
-  if (!regs.length){ $('listBox').innerHTML = '<div class="empty">' + (navigator.onLine ? 'AÃºn no hay registros.' : 'Sin conexiÃ³n y todavÃ­a no hay registros guardados en este dispositivo.') + '</div>'; return; }
+  if (!regs.length){ $('listBox').innerHTML = '<div class="empty">' + (navigator.onLine ? 'Aún no hay registros.' : 'Sin conexión y todavía no hay registros guardados en este dispositivo.') + '</div>'; return; }
   var html = regs.map(function(r){
     var id = r.ID_REGISTRO || '';
     var pend = !!r._pendiente;
@@ -997,14 +997,14 @@ function renderLista(regs){
       return '<span>' + esc(c.l) + '</span><b>' + esc(v) + '</b>';
     }).join('') + '</div>' +
     '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">' +
-    '<button type="button" class="btn blue small" data-addfotos="' + esc(id) + '">ðŸ“· Agregar fotos</button>' +
-    (!pend ? '<button type="button" class="btn ghost small" data-edit="' + esc(id) + '">âœï¸ Editar</button>' : '') +
-    (USER && USER.rol === 'ADMIN' ? '<button type="button" class="btn danger small" data-del="' + esc(id) + '">ðŸ—‘ï¸ Eliminar</button>' : '') +
-    '<span class="pill' + (pend ? ' warn' : '') + '">' + (pend ? 'â³ Por subir a Google' : 'â˜ï¸ En Google') + (nf ? ' Â· ðŸ“· ' + nf : '') + '</span>' +
-    (!pend && r.CARPETA_EVIDENCIAS ? '<a class="btn ghost small" href="' + esc(r.CARPETA_EVIDENCIAS) + '" target="_blank" rel="noopener">ðŸ“ Carpeta</a>' : '') +
+    '<button type="button" class="btn blue small" data-addfotos="' + esc(id) + '">📷 Agregar fotos</button>' +
+    (!pend ? '<button type="button" class="btn ghost small" data-edit="' + esc(id) + '">✏️ Editar</button>' : '') +
+    (USER && USER.rol === 'ADMIN' ? '<button type="button" class="btn danger small" data-del="' + esc(id) + '">🗑️ Eliminar</button>' : '') +
+    '<span class="pill' + (pend ? ' warn' : '') + '">' + (pend ? '⏳ Por subir a Google' : '☁️ En Google') + (nf ? ' · 📷 ' + nf : '') + '</span>' +
+    (!pend && r.CARPETA_EVIDENCIAS ? '<a class="btn ghost small" href="' + esc(r.CARPETA_EVIDENCIAS) + '" target="_blank" rel="noopener">📁 Carpeta</a>' : '') +
     '</div>';
     return '<div class="rec' + (pend ? ' pend' : '') + '"><div class="top"><div><b>' + esc(r.NOMBRE_COMPLETO || '(sin nombre)') + '</b>' +
-      '<div class="meta">' + esc(r.CORREGIMIENTO || '') + ' Â· C.C. ' + esc(r.IDENTIFICACION_CC || 'â€”') + ' Â· ' + esc(r.FECHA_VERIFICACION || '') + '</div></div>' +
+      '<div class="meta">' + esc(r.CORREGIMIENTO || '') + ' · C.C. ' + esc(r.IDENTIFICACION_CC || '—') + ' · ' + esc(r.FECHA_VERIFICACION || '') + '</div></div>' +
       '<div class="id">' + esc(id) + '</div></div>' +
       '<details><summary>Ver detalle y agregar fotos</summary>' + detalle + '</div></div>';
   }).join('');
@@ -1042,19 +1042,19 @@ function cargarEnFormulario(rec, id){
   ['LATITUD','LONGITUD','ALTITUD_MSNM','UBICACION_GPS'].forEach(function(k){ var e = $('f_' + k); if (e) e.value = rec[k] == null ? '' : rec[k]; });
   var pill = $('gpsPill');
   if (pill){
-    if (rec.LATITUD || rec.UBICACION_GPS){ pill.className = 'pill ok'; pill.textContent = [rec.LATITUD, rec.LONGITUD].filter(Boolean).join(', ') + (rec.ALTITUD_MSNM ? ' Â· ' + rec.ALTITUD_MSNM + ' msnm' : ''); }
-    else { pill.className = 'pill'; pill.textContent = 'Sin ubicaciÃ³n'; }
+    if (rec.LATITUD || rec.UBICACION_GPS){ pill.className = 'pill ok'; pill.textContent = [rec.LATITUD, rec.LONGITUD].filter(Boolean).join(', ') + (rec.ALTITUD_MSNM ? ' · ' + rec.ALTITUD_MSNM + ' msnm' : ''); }
+    else { pill.className = 'pill'; pill.textContent = 'Sin ubicación'; }
   }
   $('cardFotos').style.display = 'none';
   var fv = document.querySelector('[data-k="FECHA_VERIFICACION"]');
   if (fv && !(USER && USER.rol === 'ADMIN')){ fv.disabled = true; fv.title = 'Solo el administrador puede cambiarla.'; }
-  $('btnGuardar').innerHTML = 'ðŸ’¾ Guardar cambios';
+  $('btnGuardar').innerHTML = '💾 Guardar cambios';
   cambiarTab('form');
-  banner('info', 'âœï¸ Editando el registro <b>' + esc(id) + '</b>. Al guardar quedarÃ¡ la nota de quiÃ©n hizo el cambio.');
+  banner('info', '✏️ Editando el registro <b>' + esc(id) + '</b>. Al guardar quedará la nota de quién hizo el cambio.');
   window.scrollTo(0, 0);
 }
 
-/* Agregar fotos a un registro existente (tambiÃ©n offline) */
+/* Agregar fotos a un registro existente (también offline) */
 var inputFotosLista = null;
 $('listBox').addEventListener('click', function(e){
   var editBtn = e.target.closest('[data-edit]');
@@ -1067,7 +1067,7 @@ $('listBox').addEventListener('click', function(e){
   var delBtn = e.target.closest('[data-del]');
   if (delBtn){
     var idDel = delBtn.dataset.del;
-    if (!confirm('Â¿Eliminar el registro ' + idDel + '? Se borran tambiÃ©n sus fotos y su carpeta de Drive.')) return;
+    if (!confirm('¿Eliminar el registro ' + idDel + '? Se borran también sus fotos y su carpeta de Drive.')) return;
     (async function(){
       try {
         try { await dbDel('registros', idDel); } catch(err){}
@@ -1075,7 +1075,7 @@ $('listBox').addEventListener('click', function(e){
         for (var i = 0; i < fts.length; i++) if (fts[i].idRegistro === idDel) await dbDel('fotos', fts[i].idFoto);
         var r = await apiGet({action:'eliminar', idRegistro: idDel});
         if (!r || !r.ok) throw new Error((r && r.error) || 'Error');
-        banner('ok', 'ðŸ—‘ï¸ Registro <b>' + esc(idDel) + '</b> eliminado (' + (r.fotosEliminadas || 0) + ' foto(s) y su carpeta).');
+        banner('ok', '🗑️ Registro <b>' + esc(idDel) + '</b> eliminado (' + (r.fotosEliminadas || 0) + ' foto(s) y su carpeta).');
       } catch(err){ banner('err', 'No se pudo eliminar: ' + esc(err.message || err)); }
       await actualizarUI();
       cargarLista();
@@ -1098,7 +1098,7 @@ $('listBox').addEventListener('click', function(e){
         var f = await comprimirImagen(files[i]);
         var idFoto = nuevoIdFoto(id);
         while (true) {
-          // evita colisiÃ³n con otra foto ya en cola
+          // evita colisión con otra foto ya en cola
           var existente = await dbGet('fotos', idFoto);
           if (!existente) break;
           idFoto = id + '-F' + Date.now().toString(36).toUpperCase() + Math.floor(Math.random() * 999);
@@ -1106,7 +1106,7 @@ $('listBox').addEventListener('click', function(e){
         await dbPut('fotos', {idFoto: idFoto, idRegistro: id, mime: f.mime, nombre: f.nombre, base64: f.base64, creado: Date.now() + i});
         enviadas++;
       }
-      banner('info', 'ðŸ“· ' + enviadas + ' foto(s) agregadas a <b>' + esc(id) + '</b>. ' + (navigator.onLine && CFG.api ? 'Subiendo a Driveâ€¦' : 'Se subirÃ¡n a Drive cuando vuelva internet.'));
+      banner('info', '📷 ' + enviadas + ' foto(s) agregadas a <b>' + esc(id) + '</b>. ' + (navigator.onLine && CFG.api ? 'Subiendo a Drive…' : 'Se subirán a Drive cuando vuelva internet.'));
     } catch (err){ banner('err', 'No se pudieron agregar las fotos: ' + esc(err.message || err)); }
     await actualizarUI();
     cargarLista();
@@ -1120,33 +1120,33 @@ $('btnCfgGuardar').addEventListener('click', async function(){
   var api = $('cfgApi').value.trim();
   CFG.api = api; CFG.pin = $('cfgPin').value.trim();
   guardarCfg(); actualizarUI();
-  $('cfgEstado').innerHTML = '<span style="color:#175c37">ConexiÃ³n guardada en este dispositivo.</span>';
+  $('cfgEstado').innerHTML = '<span style="color:#175c37">Conexión guardada en este dispositivo.</span>';
   if (api && navigator.onLine){
-    try { await apiGet({action:'ping'}); $('cfgEstado').innerHTML = '<span style="color:#175c37">âœ… ConexiÃ³n guardada. La API responde correctamente.</span>'; sincronizar(); }
-    catch (e){ $('cfgEstado').innerHTML = '<span style="color:#8e2b20">âš ï¸ Guardada, pero no respondiÃ³: ' + esc(e.message || e) + '</span>'; }
+    try { await apiGet({action:'ping'}); $('cfgEstado').innerHTML = '<span style="color:#175c37">✅ Conexión guardada. La API responde correctamente.</span>'; sincronizar(); }
+    catch (e){ $('cfgEstado').innerHTML = '<span style="color:#8e2b20">⚠️ Guardada, pero no respondió: ' + esc(e.message || e) + '</span>'; }
   }
 });
 $('btnCfgProbar').addEventListener('click', async function(){
   var api = $('cfgApi').value.trim();
   if (!api){ $('cfgEstado').textContent = 'Escribe primero la URL de la API.'; return; }
   var antes = CFG.api; CFG.api = api;
-  $('cfgEstado').textContent = 'Probando conexiÃ³nâ€¦';
+  $('cfgEstado').textContent = 'Probando conexión…';
   try {
     var r = await apiGet({action:'ping'});
-    if (r && r.ok) $('cfgEstado').innerHTML = '<span style="color:#175c37">âœ… ConexiÃ³n OK (versiÃ³n ' + esc(r.version || '') + ').</span>';
-    else $('cfgEstado').innerHTML = '<span style="color:#8e2b20">La API respondiÃ³ con error: ' + esc((r && r.error) || 'desconocido') + '</span>';
+    if (r && r.ok) $('cfgEstado').innerHTML = '<span style="color:#175c37">✅ Conexión OK (versión ' + esc(r.version || '') + ').</span>';
+    else $('cfgEstado').innerHTML = '<span style="color:#8e2b20">La API respondió con error: ' + esc((r && r.error) || 'desconocido') + '</span>';
   } catch (e){
     CFG.api = antes;
-    $('cfgEstado').innerHTML = '<span style="color:#8e2b20">âŒ ' + esc(e.message || e) + '</span>';
+    $('cfgEstado').innerHTML = '<span style="color:#8e2b20">❌ ' + esc(e.message || e) + '</span>';
   }
 });
 $('btnSync').addEventListener('click', async function(){
   if (!CFG.api){ banner('err', 'Primero configura la URL de la API en Ajustes.'); return; }
-  if (!navigator.onLine){ banner('warn', 'Sin conexiÃ³n. Se sincronizarÃ¡ automÃ¡ticamente cuando vuelva internet.'); return; }
+  if (!navigator.onLine){ banner('warn', 'Sin conexión. Se sincronizará automáticamente cuando vuelva internet.'); return; }
   await sincronizar();
   var pend = (await dbAll('registros')).length + (await dbAll('fotos')).length;
-  if (pend === 0) banner('ok', 'âœ… Todo sincronizado con Google Sheets y Drive.');
-  else banner('warn', 'Quedan ' + pend + ' elemento(s) por subir. Revisa la URL/PIN en Ajustes o intÃ©ntalo de nuevo.');
+  if (pend === 0) banner('ok', '✅ Todo sincronizado con Google Sheets y Drive.');
+  else banner('warn', 'Quedan ' + pend + ' elemento(s) por subir. Revisa la URL/PIN en Ajustes o inténtalo de nuevo.');
 });
 
 /* ================== Tabs ================== */
