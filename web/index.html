@@ -224,6 +224,7 @@ textarea{min-height:84px;resize:vertical}
     <div class="card">
       <h2>Sincronización</h2>
       <div id="cfgPend" style="font-size:13px;margin-bottom:10px"></div>
+      <div id="cfgStorage" class="hint" style="margin-bottom:10px"></div>
       <button type="button" class="btn primary" id="btnSync">🔄 Sincronizar ahora</button>
       <div class="hint" style="margin-top:8px">La app intenta sincronizar sola al guardar, al abrir y cada vez que vuelve el internet. También puedes hacerlo aquí.</div>
     </div>
@@ -853,24 +854,39 @@ $('fotosPrev').addEventListener('click', function(e){
   if (b){ FOTOS.splice(Number(b.dataset.i), 1); renderFotos(); }
 });
 function comprimirImagen(file, maxLado, calidad, sello){
-  maxLado = maxLado || 1280; calidad = calidad || 0.75;
+  maxLado = maxLado || 1024; calidad = calidad || 0.62;
   return new Promise(function(resolve, reject){
-    var url = URL.createObjectURL(file);
-    var img = new Image();
-    img.onload = function(){
-      URL.revokeObjectURL(url);
-      var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
-      var esc = Math.min(1, maxLado / Math.max(w, h));
-      var cw = Math.max(1, Math.round(w * esc)), ch = Math.max(1, Math.round(h * esc));
-      var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
-      var ctx = cv.getContext('2d');
-      ctx.drawImage(img, 0, 0, cw, ch);
-      try { dibujarSello(ctx, cw, ch, sello); } catch(e){}
-      var dataUrl = cv.toDataURL('image/jpeg', calidad);
-      resolve({nombre: (file.name || 'foto').replace(/\.[^.]+$/, '') + '.jpg', mime:'image/jpeg', base64: dataUrl.split(',')[1], dataUrl: dataUrl});
-    };
-    img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error('formato de imagen no compatible')); };
-    img.src = url;
+    (async function(){
+      try {
+        var w, h, dibujo;
+        if (window.createImageBitmap && file.size > 400000) {
+          // decodifica reduciendo de una vez (menos memoria en celulares)
+          dibujo = await createImageBitmap(file, {resizeWidth: maxLado, resizeQuality: 'high'});
+          w = dibujo.width; h = dibujo.height;
+        } else {
+          var url = URL.createObjectURL(file);
+          var img = await new Promise(function(res, rej){
+            var im = new Image();
+            im.onload = function(){ res(im); };
+            im.onerror = function(){ rej(new Error('formato de imagen no compatible')); };
+            im.src = url;
+          });
+          URL.revokeObjectURL(url);
+          w = img.naturalWidth || img.width; h = img.naturalHeight || img.height;
+          dibujo = img;
+        }
+        var esc = Math.min(1, maxLado / Math.max(w, h));
+        var cw = Math.max(1, Math.round(w * esc)), ch = Math.max(1, Math.round(h * esc));
+        var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+        var ctx = cv.getContext('2d');
+        ctx.drawImage(dibujo, 0, 0, cw, ch);
+        if (dibujo.close) dibujo.close();
+        try { dibujarSello(ctx, cw, ch, sello); } catch(e){}
+        var dataUrl = cv.toDataURL('image/jpeg', calidad);
+        cv.width = 0; cv.height = 0;
+        resolve({nombre: (file.name || 'foto').replace(/\.[^.]+$/, '') + '.jpg', mime:'image/jpeg', base64: dataUrl.split(',')[1], dataUrl: dataUrl});
+      } catch (e) { reject(e); }
+    })();
   });
 }
 
@@ -1248,6 +1264,16 @@ $('btnSync').addEventListener('click', async function(){
   else banner('warn', 'Quedan ' + pend + ' elemento(s) por subir. Revisa la URL/PIN en Ajustes o inténtalo de nuevo.');
 });
 
+/* ================== Espacio usado ================== */
+function mostrarStorage(){
+  var el = $('cfgStorage');
+  if (!el || !navigator.storage || !navigator.storage.estimate) return;
+  navigator.storage.estimate().then(function(est){
+    var mb = Math.round((est.usage || 0) / 104857.6) / 10;
+    el.textContent = 'Espacio usado en este dispositivo: ' + mb + ' MB (fotos y registros pendientes de subir).';
+  }).catch(function(){});
+}
+
 /* ================== Tabs ================== */
 $('tabForm').addEventListener('click', function(){ cambiarTab('form'); });
 $('tabList').addEventListener('click', function(){ cambiarTab('list'); });
@@ -1261,7 +1287,7 @@ function cambiarTab(t){
   $('barForm').style.display = t === 'form' ? 'flex' : 'none';
   if (t === 'list') cargarLista();
   if (t === 'admin'){ renderCuenta(); cargarAdmin(); }
-  if (t === 'cfg'){ $('cfgApi').value = CFG.api || ''; $('cfgPin').value = CFG.pin || ''; actualizarUI(); }
+  if (t === 'cfg'){ $('cfgApi').value = CFG.api || ''; $('cfgPin').value = CFG.pin || ''; actualizarUI(); mostrarStorage(); }
 }
 
 /* ================== Red ================== */
