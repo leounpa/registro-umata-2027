@@ -1,186 +1,224 @@
-# REGISTRO UMATA 2027 · Manual para montarlo desde cero (con otra cuenta de Gmail)
+# REGISTRO UMATA · Manual completo (guardar, trasladar, recuperar)
 
-Documenta todo lo construido para poder repetirlo con otro correo de Gmail, otro Google Sheet y otra carpeta de Drive.
-
----
-
-## Arquitectura
-
-```
-┌────────────────────────┐      JSONP / POST JSON      ┌─────────────────────────┐
-│  PWA (celular)         │ ──────────────────────────► │  Apps Script (API)      │
-│  web/index.html        │                             │  apps-script/Codigo.gs  │
-│  (GitHub Pages u otro) │ ◄────────────────────────── │  (cuenta dueña)         │
-└────────────────────────┘                             └───────────┬─────────────┘
-                                                                   │
-                                     ┌─────────────────────────────┴──────────────┐
-                                     ▼                                            ▼
-                         Google Sheet (datos)                        Google Drive (fotos)
-                   REGISTRO_CAMPO · EVIDENCIAS_FOTOS · USUARIOS_APP   UMATA_2027_BASE_Y_EVIDENCIAS/Evidencias/…
-```
-
-- La PWA funciona **sin internet**: guarda en el celular (IndexedDB) y sincroniza sola cuando vuelve la conexión.
-- Apps Script es el único que toca el Sheet y Drive, con la cuenta dueña (`OWNER_EMAIL`).
-- El acceso se controla con la pestaña `USUARIOS_APP` (correo + código personal, roles ADMIN/USUARIO).
+Documento de memoria del proyecto: qué hay montado, cómo se hizo y cómo se vuelve a crear o recuperar con **otra cuenta de Gmail** o en otro equipo.
 
 ---
 
-## Archivos del proyecto
+## 1. Resumen
+
+**REGISTRO UMATA** es una aplicación web (PWA) para registrar productores rurales en campo desde el celular o la tablet. Funciona **sin internet** (guarda en el dispositivo) y **sincroniza sola** con Google Sheets (datos) y Google Drive (fotos de evidencia) usando un backend en Google Apps Script. No tiene costo mensual ni licencias por usuario (usa una cuenta de Gmail).
+
+---
+
+## 2. Estado actual (lo que está montado hoy)
+
+| Pieza | Valor |
+|---|---|
+| Correo dueño | `leounpa@gmail.com` (nombre: Leonardo Caicedo · cargo EXTENSIONISTA · rol ADMIN) |
+| PWA publicada | https://leounpa.github.io/registro-umata-2027/ |
+| Repositorio | https://github.com/leounpa/registro-umata-2027 (público) |
+| Backend (API) `/exec` | `https://script.google.com/macros/s/AKfycbwPuSDlecXWx2_2Zph678pUmD-nTDnV9ZQkFXT0QhDTQ9QBmmywPcY1KSm0MYFns5Ba3Q/exec` |
+| Proyecto Apps Script | `REGISTRO UMATA 2027` · ID `1LlpkNkaXbRZD58Vi-YFUGnuB62MshrIbsq243IOsxR4ithiLhYfIbPCZ` |
+| Google Sheet | `Sistema_Base_Datos_UMATA_2027_AppSheet` · ID `18UdMJnPLkT_mbwdndza-qtoSaB3HJpniZiIcoPsZc78` |
+| Carpeta Drive raíz | `UMATA_2027_BASE_Y_EVIDENCIAS` · ID `1a0i6SJ83BuCffGGxt_PxQ_zQLHSDsBm9` |
+| Presentación | `presentacion/REGISTRO_UMATA.pptx` (+ PDF en Descargas) |
+
+> Los IDs no son contraseñas: el acceso a Sheet y Drive depende de los permisos de la cuenta. Los códigos de acceso de cada usuario viven en la pestaña `USUARIOS_APP` (no en el repositorio).
+
+---
+
+## 3. Arquitectura
+
+```
+┌────────────────────────┐     JSONP (leer) / POST JSON (escribir)     ┌──────────────────────────┐
+│ PWA en celular/tablet  │ ─────────────────────────────────────────► │ Apps Script (backend)    │
+│ web/index.html         │ ◄───────────────────────────────────────── │ apps-script/Codigo.gs    │
+│ (GitHub Pages u otro)  │            corre como OWNER_EMAIL          │ corre en la cuenta dueña │
+└────────────────────────┘                                            └───────────┬──────────────┘
+                                                                                  │
+                                     ┌────────────────────────────────────────────┴───────────────┐
+                                     ▼                                                            ▼
+                     Google Sheet (datos)                                        Google Drive (fotos)
+            REGISTRO_CAMPO · EVIDENCIAS_FOTOS · USUARIOS_APP · EST_RESPONSABLES    UMATA_2027_BASE_Y_EVIDENCIAS/Evidencias/…
+```
+
+- La PWA guarda en **IndexedDB** (offline) y sincroniza cuando hay internet.
+- El backend valida acceso (correo + código), guarda, sube fotos, manda correos y administra usuarios.
+- Todo vive dentro de una sola cuenta de Google (Sheet, Drive, correos).
+
+---
+
+## 4. Archivos del proyecto
 
 | Archivo | Qué es |
 |---|---|
-| `apps-script/Codigo.gs` | Backend completo (API, acceso, fotos, usuarios, borrado, correos) |
-| `web/index.html` | PWA: formulario, lista, admin, offline |
-| `web/sw.js` | Service worker (funciona sin internet / actualización) |
-| `web/manifest.webmanifest` | Manifest de instalación |
-| `web/icons/` | Íconos de la app |
-| `docs/` | Copia de `web/` publicada por GitHub Pages (**mantener igual a web/**) |
+| `apps-script/Codigo.gs` | Backend completo (API, acceso, fotos, usuarios, borrado, correos, consolidado) |
+| `web/index.html` | PWA: formulario, lista, admin, acceso, offline, sello de fotos |
+| `web/sw.js` | Service worker (offline + actualización) · subir `umata-2027-vNN` al cambiar `web/` |
+| `web/manifest.webmanifest` | Nombre, íconos y colores para instalar la app |
+| `web/icons/` | Logo UMATA (`logo.png`), íconos 192/512, logo DAGMA |
+| `docs/` | **Copia de `web/`** que publica GitHub Pages (mantener sincronizada) |
+| `presentacion/` | PPTX de la presentación + script generador + capturas |
 | `respaldos/` | Copias locales de datos (excluido de git) |
 | `MANUAL.md` | Este documento |
 
 ---
 
-## Paso 1 · Cuenta de Google
+## 5. Montarlo desde cero con otra cuenta de Gmail
 
-Una cuenta Gmail que será **dueña** de todo (Sheet, Drive, Apps Script). En el código es `OWNER_EMAIL`.
+### Paso 1 · Cuenta
+Una cuenta de Gmail que será dueña de todo. En el código es `OWNER_EMAIL`.
 
-## Paso 2 · Crear el Google Sheet
+### Paso 2 · Google Sheet
+1. Crea una hoja nueva (ej. `Sistema_Base_Datos_UMATA_2027_AppSheet`).
+2. No crees pestañas: el backend crea `REGISTRO_CAMPO`, `EVIDENCIAS_FOTOS`, `USUARIOS_APP` con encabezados.
+3. Opcional: una pestaña vacía por corregimiento (sus nombres llenan el campo CORREGIMIENTO). Si no, se usan las 15 por defecto.
+4. Copia el **ID** de la URL: `docs.google.com/spreadsheets/d/`**`ID`**`/edit`.
 
-1. Crea una hoja de cálculo nueva, p. ej. `Sistema_Base_Datos_UMATA_2027_AppSheet`.
-2. **No hace falta crear pestañas ni encabezados**: el backend crea solos `REGISTRO_CAMPO`, `EVIDENCIAS_FOTOS` y `USUARIOS_APP` la primera vez que se usan, con sus encabezados.
-3. Opcional: crea una pestaña vacía por cada corregimiento (ej. `SALADITO`, `LA_CASTILLA`). Sus nombres se vuelven las opciones del campo CORREGIMIENTO. Si no creas ninguna, se usan las 15 por defecto.
-4. Copia el **ID** del Sheet desde la URL:
-   `https://docs.google.com/spreadsheets/d/`**`ESTE_ES_EL_ID`**`/edit`
+### Paso 3 · Carpeta en Drive
+1. Crea una carpeta raíz (ej. `UMATA_2027_BASE_Y_EVIDENCIAS`).
+2. Copia su **ID**: `drive.google.com/drive/folders/`**`ID`**.
+3. Las subcarpetas se crean solas: `Evidencias / CORREGIMIENTO / VEREDA / NOMBRE - PREDIO - FECHA`.
 
-## Paso 3 · Crear la carpeta de evidencias en Drive
-
-1. En Google Drive crea una carpeta raíz, p. ej. `UMATA_2027_BASE_Y_EVIDENCIAS`.
-2. Copia su **ID** desde la URL:
-   `https://drive.google.com/drive/folders/`**`ESTE_ES_EL_ID`**
-3. No crees subcarpetas: el backend crea automáticamente
-   `Evidencias / CORREGIMIENTO / VEREDA / NOMBRE - PREDIO - FECHA /` y adentro las fotos con `ID_FOTO` y consecutivo (`-F01`, `-F02`, `-F03`…).
-
-## Paso 4 · Crear el proyecto de Apps Script
-
-1. Entra a <https://script.google.com> con la cuenta dueña → **Nuevo proyecto**.
-2. Renómbralo (ej. `REGISTRO UMATA 2027`).
-3. Reemplaza el contenido de `Código.gs` por el archivo `apps-script/Codigo.gs` de este proyecto.
-4. Ajusta las constantes del inicio:
+### Paso 4 · Backend en Apps Script
+1. <https://script.google.com> → **Nuevo proyecto**.
+2. Pega `apps-script/Codigo.gs`.
+3. Ajusta las constantes del inicio:
 
 | Constante | Qué poner |
 |---|---|
-| `SPREADSHEET_ID` | ID del Sheet del paso 2 |
-| `ROOT_FOLDER_ID` | ID de la carpeta del paso 3 |
-| `OWNER_EMAIL` | El Gmail dueño (recibe el código de administrador) |
-| `APP_URL` | Enlace público de la PWA (paso 5) |
-| `APP_PIN` | Opcional: PIN extra global (déjalo `''` si no) |
-| `TZ` | Zona horaria, por defecto `America/Bogota` |
-| `CORREGIMIENTOS_DEFECTO` | Lista usada si el Sheet no tiene pestañas de corregimientos |
+| `SPREADSHEET_ID` | ID del Sheet |
+| `ROOT_FOLDER_ID` | ID de la carpeta de Drive |
+| `OWNER_EMAIL` | Gmail dueño (recibe su código de administrador) |
+| `APP_URL` | Enlace público de la PWA |
+| `APP_PIN` | Opcional, `''` si no |
+| `TZ` | `America/Bogota` |
+| `CORREGIMIENTOS_DEFECTO` | Lista usada si el Sheet no tiene pestañas de corregimiento |
 
-5. Guarda (Ctrl+S) y **ejecuta una vez** una función cualquiera para autorizar permisos:
-   aparecerá **"Se requiere autorización" → Revisar permisos → cuenta → Permitir**
-   (permisos: Drive, Hojas de cálculo, enviar correo).
-6. **Implementar → Nueva implementación → ⚙ Aplicación web**
-   - Descripción: `REGISTRO UMATA 2027 API`
+4. Guarda y **ejecuta una vez** cualquier función para autorizar permisos (Drive, Hojas de cálculo, correo).
+5. **Implementar → Nueva implementación → ⚙ Aplicación web**
    - Ejecutar como: **Yo**
    - Quién tiene acceso: **Cualquier usuario**
-   - **Implementar** y copia la URL que termina en `/exec`.
-7. Cada vez que cambies el código: **Implementar → Gestionar implementaciones → ✏️ Editar → Versión: Nueva versión → Implementar** (la URL `/exec` no cambia).
+   - Copia la URL `/exec`.
+6. Cada cambio de código: **Implementar → Gestionar implementaciones → ✏️ → Versión nueva → Implementar** (la URL no cambia).
 
-> Prueba rápida: abre `…/exec?action=ping` en el navegador; debe responder `{"ok":true,"version":"2.1",...}`.
+> Prueba: `…/exec?action=ping` → `{"ok":true,"version":"2.1",...}`
 
-## Paso 5 · Publicar la PWA
-
-**Opción A · GitHub Pages (la usada aquí):**
-
+### Paso 5 · Publicar la PWA
 ```powershell
 cd registro-umata-2027
 git init -b main
 git add -A
-git commit -m "REGISTRO UMATA 2027"
+git commit -m "REGISTRO UMATA"
 gh repo create registro-umata-2027 --public --source . --remote origin --push
 gh api -X POST repos/TU_USUARIO/registro-umata-2027/pages -f "source[branch]=main" -f "source[path]=/docs"
 ```
-
 Queda en `https://TU_USUARIO.github.io/registro-umata-2027/`.
-*(Pages gratuito requiere repositorio público; el repo no debe contener datos personales.)*
+*(GitHub Pages gratis requiere repositorio público. También sirve Netlify, Cloudflare Pages o cualquier hosting HTTPS.)*
 
-**Opción B · Otro hosting estático:** sube el contenido de `web/` a Netlify, Cloudflare Pages, etc. (debe ser HTTPS para que funcionen cámara, GPS y modo offline).
-
-**Conectar la PWA con el backend:** en `web/index.html` (y `docs/index.html`) cambia:
-
+En `web/index.html` y `docs/index.html` cambia:
 ```js
 var CONFIG_URL_DEFECTO = 'https://script.google.com/macros/s/TU_ID/exec';
 ```
+(o dentro de la app: **Ajustes → URL de la aplicación web → Guardar conexión**).
 
-O dentro de la app: **Ajustes → URL de la aplicación web → Guardar conexión** (se guarda solo en ese dispositivo).
+### Paso 6 · Primer ingreso
+**Iniciar sesión** → correo del dueño + código. La primera vez se crea su fila en `USUARIOS_APP` con un código aleatorio que llega por correo (también se ve en la hoja, columna CODIGO).
 
-## Paso 6 · Primer ingreso
-
-1. Abre la PWA → **Iniciar sesión**.
-2. Correo: el `OWNER_EMAIL`. Código: el que llega por correo
-   (la primera vez se crea la fila del dueño con un código aleatorio y se envía a su Gmail;
-   también se puede ver en la pestaña `USUARIOS_APP`, columna `CODIGO`).
-3. Entra a **Admin** para invitar gente.
-
-## Paso 7 · Usuarios y permisos
-
-En **Admin**:
-
-| Acción | Efecto |
-|---|---|
-| Invitar usuario (correo, nombre, rol) | Autoriza + envía correo con enlace y código |
-| Rol Usuario ↔ Administrador | Usuario: solo Registrar/Registros y editar. Admin: todo (Ajustes, Admin, eliminar registros, invitar) |
-| Activar / Desactivar | Bloquea o permite el ingreso |
-| 🗑️ Eliminar | Borra definitivamente el vínculo (si se reinvita, entra con el rol que le den) |
-
-- La fecha/hora de visita se llena sola y **solo el administrador puede cambiarla** al editar.
-- Toda edición deja la nota `[Editado por correo · fecha hora]` en OBSERVACIONES.
-- Un registro no se guarda sin al menos una foto (se valida en la app **y** en el backend).
-
-## Paso 8 · Estructura que se crea sola en Drive
-
-```
-UMATA_2027_BASE_Y_EVIDENCIAS
- └─ Evidencias
-     └─ CORREGIMIENTO
-         └─ VEREDA
-             └─ NOMBRE COMPLETO - NOMBRE PREDIO - FECHA
-                 ├─ <ID_REGISTRO>-F01.jpg
-                 ├─ <ID_REGISTRO>-F02.jpg
-                 └─ <ID_REGISTRO>-F03.jpg
-```
-
-## Paso 9 · AppSheet (opcional)
-
-La otra app (AppSheet) lee las mismas tablas:
-
-1. `Data → Tables → + New Table` → `REGISTRO_CAMPO` y `EVIDENCIAS_FOTOS` (fuente Google Sheets del paso 2).
-2. En `EVIDENCIAS_FOTOS`: `ID_FOTO` Key con `Initial value UNIQUEID()`, `ID_REGISTRO` tipo Ref a `REGISTRO_CAMPO` con **Is a part of?**, `FOTO` tipo Image.
-3. `FOTO → Image/File folder path`:
-   `CONCATENATE("Evidencias/", [ID_REGISTRO].[CORREGIMIENTO], "/", [ID_REGISTRO].[VEREDA_SECTOR], "/", [ID_REGISTRO].[NOMBRE_COMPLETO], " - ", [ID_REGISTRO].[NOMBRE_FINCA_PREDIO], " - ", [ID_REGISTRO].[FECHA_VERIFICACION])`
-4. `Settings → Information → Default app folder` = `/UMATA_2027_BASE_Y_EVIDENCIAS`.
-5. Ojo: AppSheet cobra por usuario; la PWA no.
-
-## Paso 10 · Mantenimiento
-
-- **Respaldos**: copia el Sheet de vez en cuando (Archivo → Hacer una copia) o exporta los registros.
-- **Cuotas** (cuenta Gmail gratuita): ~90 min/día de ejecución del backend, 100 correos/día, 15 GB de Drive.
-  Con 10–20 personas × 5 registros/día alcanza, pero vigila el espacio de Drive (~250 KB por foto).
-- **Actualizar la app**: al cambiar `web/`, copiar también a `docs/` y subir la versión del caché en `web/sw.js` (`umata-2027-vNN`). El service worker carga primero la red, así los celulares toman la última versión.
-- **Datos personales**: no subir registros reales al repositorio público (la carpeta `respaldos/` está excluida en `.gitignore`).
+### Paso 7 · Invitar al equipo
+Admin → Invitar usuario: correo, nombre, rol (Usuario/Administrador) y **cargo** (Jefe, Coordinador, Gestor, Políticas públicas, Extensionista). Le llega un correo con el enlace y su código.
 
 ---
 
-## Lista rápida para una cuenta nueva
+## 6. Lo que hace la app hoy
+
+- Formulario de 23 campos: datos del productor, finca, cultivos, GPS, visita técnica, observaciones.
+- **Grupo étnico** (Indígena, Rom, Raizal, Palenquero, Negro/afrocolombiano, Ningún grupo), **Consejo comunitario**, asociación, afro, etc.
+- **Ubicación GPS** automática (la más precisa posible) **o manual** (latitud, longitud, altitud). Funciona sin internet.
+- **Fecha y hora de visita automáticas**; solo el administrador puede cambiarla.
+- **Personal responsable automático** con el nombre real del usuario conectado.
+- **Fotos**: cámara continua (hasta 3), selección múltiple desde galería, compresión en el celular y **sello** en la foto con:
+  - Corregimiento, Valle del Cauca
+  - Vereda / lugar
+  - Coordenadas y altitud
+  - Logo DAGMA arriba a la derecha
+- **Foto obligatoria** para guardar (se valida en la app y en el backend).
+- Lista con búsqueda, estado de sincronización, editar y (admin) eliminar.
+- **Borrado de registros** (admin): fila del Sheet + fotos + carpeta de Drive a la papelera.
+- **Panel Admin**: usuarios, roles, cargos, activar/desactivar, eliminar, invitaciones por correo, consolidado de responsables, cambio de código.
+- Todo **offline-first** con reintentos e idempotencia (no duplica registros).
+
+---
+
+## 7. Dónde queda cada dato
+
+| Dato | Dónde |
+|---|---|
+| Registros de campo | Sheet → `REGISTRO_CAMPO` (29 columnas por fila) |
+| Fotos (URL de cada archivo) | Sheet → `EVIDENCIAS_FOTOS` (ID_FOTO · ID_REGISTRO · FOTO) |
+| Archivos de fotos | Drive → `UMATA_2027_BASE_Y_EVIDENCIAS/Evidencias/CORREGIMIENTO/VEREDA/NOMBRE - PREDIO - FECHA/` |
+| Enlace de la carpeta del registro | `REGISTRO_CAMPO` → columna `CARPETA_EVIDENCIAS` |
+| Usuarios, cargos, códigos | Sheet → `USUARIOS_APP` (EMAIL · NOMBRE · CARGO · ROL · CODIGO · ESTADO · CREADO) |
+| Consolidado de responsables | Sheet → `EST_RESPONSABLES` (nombres en B5:B29 y atenciones en C) |
+| Código de la app y del backend | GitHub + proyecto Apps Script |
+
+---
+
+## 8. Trasladar, corregir o recuperar
+
+**Recuperar un registro borrado**
+1. Del Sheet: búscalo en una copia de respaldo (Archivo → Hacer una copia) o en el historial: Archivo → Historial de versiones.
+2. Las fotos están en la papelera de Drive 30 días: restáuralas.
+3. Si hiciste respaldo local (`respaldos/*.json`), los datos están ahí; se pueden volver a cargar a mano en el Sheet.
+
+**Trasladar todo a otra cuenta de Gmail**
+1. Copia el Sheet a la cuenta nueva (Compartir → Hacer una copia).
+2. Comparte/copia la carpeta de Drive (o cópiala con "Organizar → Copiar").
+3. Copia el proyecto de Apps Script (o créalo y pega `Codigo.gs` actualizado desde GitHub).
+4. Cambia `SPREADSHEET_ID`, `ROOT_FOLDER_ID`, `OWNER_EMAIL` y `APP_URL`.
+5. Vuelve a implementar la aplicación web y actualiza `CONFIG_URL_DEFECTO` en la PWA.
+6. Borra `USUARIOS_APP` (se recrea con el nuevo dueño) o cambia el correo del dueño.
+
+**Recuperar la app desde GitHub**
+```powershell
+git clone https://github.com/leounpa/registro-umata-2027
+```
+O descargar el ZIP del repositorio. `docs/` es la copia publicada.
+
+**Si la PWA no muestra los últimos cambios**
+- Abrir con internet dos veces (el service worker actualiza).
+- En Chrome: borrar "Datos del sitio" y volver a abrir.
+
+**Si necesitas el código/versión anterior del backend**
+- En Apps Script: Archivo → Historial de versiones, o en la implementación puedes ver versiones anteriores.
+- En GitHub: `git log` y `git checkout <commit>`.
+
+---
+
+## 9. Problemas que ya aparecieron (y su solución)
+
+| Síntoma | Causa / solución |
+|---|---|
+| Un cambio del backend no se refleja de inmediato | La nueva versión tarda ~1 min en propagarse. Espera y recarga. |
+| La app muestra una versión vieja | Caché del service worker. Abrir dos veces con internet o borrar datos del sitio. |
+| Acentos rotos (`Seleccionarâ€¦`) | Se editó el HTML con PowerShell y se guardó con otra codificación. Usar UTF-8: `[System.IO.File]::WriteAllText(ruta, texto, (New-Object System.Text.UTF8Encoding($false)))`. |
+| Fechas un día antes | Zona horaria. Se resolvió mostrando el valor tal como lo muestra la hoja (`getDisplayValues`). |
+| La pestaña Admin no se veía | La sección estaba anidada dentro de Ajustes. Cada `view` debe ser hermana de las demás.
+| La foto no llevaba sello | Variable local `pad` tapaba la función global `pad()`. |
+| El GPS del navegador falla ("User denied Geolocation") | Permiso denegado; se usan los campos manuales de latitud/longitud/altitud. |
+
+---
+
+## 10. Lista rápida para una cuenta nueva
 
 - [ ] Sheet creado → `SPREADSHEET_ID`
 - [ ] Carpeta Drive creada → `ROOT_FOLDER_ID`
 - [ ] `Codigo.gs` pegado con las constantes cambiadas
-- [ ] Permisos autorizados
-- [ ] Implementación web `/exec` creada
-- [ ] `CONFIG_URL_DEFECTO` actualizado en `web/index.html` y `docs/index.html`
+- [ ] Permisos autorizados (Drive, Sheets, correo)
+- [ ] Implementación web `/exec`
+- [ ] `CONFIG_URL_DEFECTO` en `web/index.html` y `docs/index.html`
 - [ ] PWA publicada (GitHub Pages / Netlify / …)
-- [ ] Primer login con `OWNER_EMAIL` + código del correo
-- [ ] Usuarios invitados desde Admin
-- [ ] Prueba: registrar con 3 fotos → verificar carpeta en Drive
+- [ ] Primer login con `OWNER_EMAIL`
+- [ ] Invitar usuarios desde Admin (con cargo)
+- [ ] Prueba: registrar con 3 fotos → revisar carpeta en Drive
+- [ ] Copia de respaldo del Sheet
