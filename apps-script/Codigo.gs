@@ -586,16 +586,20 @@ function leerFila_(sh, headers, fila) {
 }
 /**
  * Carpeta de evidencias de un registro:
- * UMATA_2027_BASE_Y_EVIDENCIAS / Evidencias / NOMBRE_COMPLETO / NOMBRE_FINCA_PREDIO / N_ACTA_VISITA
- * (las tres fotos de evidencia quedan dentro de esa subcarpeta)
+ * UMATA_2027_BASE_Y_EVIDENCIAS / Evidencias / CORREGIMIENTO / VEREDA / NOMBRE - PREDIO - FECHA
+ * (las fotos quedan dentro con su ID y consecutivo)
  */
 function carpetaEvidencias_(datos) {
   datos = datos || {};
   const root = DriveApp.getFolderById(ROOT_FOLDER_ID);
   const ev = getOrCreateFolder_(root, PHOTOS_FOLDER);
-  const f1 = getOrCreateFolder_(ev, sanitizarNombre_(datos.NOMBRE_COMPLETO || 'SIN_NOMBRE'));
-  const f2 = getOrCreateFolder_(f1, sanitizarNombre_(datos.NOMBRE_FINCA_PREDIO || 'SIN_PREDIO'));
-  return getOrCreateFolder_(f2, sanitizarNombre_(datos.N_ACTA_VISITA || 'SIN_ACTA'));
+  const f1 = getOrCreateFolder_(ev, sanitizarNombre_(datos.CORREGIMIENTO || 'SIN_CORREGIMIENTO'));
+  const f2 = getOrCreateFolder_(f1, sanitizarNombre_(datos.VEREDA_SECTOR || 'SIN_VEREDA'));
+  const fecha = datos.FECHA_VERIFICACION instanceof Date
+    ? Utilities.formatDate(datos.FECHA_VERIFICACION, TZ, 'yyyy-MM-dd')
+    : String(datos.FECHA_VERIFICACION || '').replace(/[T ]\d{2}:\d{2}.*$/, '').trim();
+  const nombre = [datos.NOMBRE_COMPLETO || 'SIN_NOMBRE', datos.NOMBRE_FINCA_PREDIO || 'SIN_PREDIO', fecha || 'SIN_FECHA'].join(' - ');
+  return getOrCreateFolder_(f2, sanitizarNombre_(nombre));
 }
 function getOrCreateFolder_(parent, name) {
   const it = parent.getFoldersByName(name);
