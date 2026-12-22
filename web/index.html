@@ -1012,8 +1012,8 @@ function cambiarTab(t){
   });
   $('barForm').style.display = t === 'form' ? 'flex' : 'none';
   if (t === 'list') cargarLista();
-  if (t === 'admin') cargarAdmin();
-  if (t === 'cfg'){ $('cfgApi').value = CFG.api || ''; $('cfgPin').value = CFG.pin || ''; actualizarUI(); renderCuenta(); }
+  if (t === 'admin'){ renderCuenta(); cargarAdmin(); }
+  if (t === 'cfg'){ $('cfgApi').value = CFG.api || ''; $('cfgPin').value = CFG.pin || ''; actualizarUI(); }
 }
 
 /* ================== Red ================== */
