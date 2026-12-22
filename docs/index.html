@@ -795,24 +795,24 @@ function dibujarSello(ctx, cw, ch, sello){
   var coord = [sello.lat, sello.lon].filter(Boolean).join(', ');
   if (coord) lineas.push(coord + (sello.alt ? ' · ' + sello.alt + ' msnm' : ''));
   lineas.push(fecha);
-  var pad = Math.round(ch * 0.02);
+  var esp = Math.round(ch * 0.02);
   var fs = Math.max(12, Math.round(ch * 0.032));
   ctx.font = 'bold ' + fs + 'px Arial';
   var ancho = 0;
   lineas.forEach(function(l){ ancho = Math.max(ancho, ctx.measureText(l).width); });
-  var altoBanda = fs * 1.3 * lineas.length + pad * 2;
+  var altoBanda = fs * 1.3 * lineas.length + esp * 2;
   ctx.fillStyle = 'rgba(8,28,18,.6)';
-  ctx.fillRect(0, ch - altoBanda, Math.min(cw, ancho + pad * 4), altoBanda);
+  ctx.fillRect(0, ch - altoBanda, Math.min(cw, ancho + esp * 4), altoBanda);
   ctx.fillStyle = '#ffffff';
   lineas.forEach(function(l, i){
-    ctx.fillText(l, pad * 1.5, ch - altoBanda + pad + fs * (i + 0.95));
+    ctx.fillText(l, esp * 1.5, ch - altoBanda + esp + fs * (i + 0.95));
   });
   if (imgDAGMA && imgDAGMA.complete && imgDAGMA.naturalWidth){
     var lw = Math.round(cw * 0.26);
     var lh = Math.round(lw * imgDAGMA.naturalHeight / imgDAGMA.naturalWidth);
-    var mx = pad * 1.5, my = pad * 1.5;
+    var mx = esp * 1.5, my = esp * 1.5;
     ctx.fillStyle = 'rgba(255,255,255,.93)';
-    ctx.fillRect(cw - lw - mx - pad, my - pad / 2, lw + pad * 2, lh + pad);
+    ctx.fillRect(cw - lw - mx - esp, my - esp / 2, lw + esp * 2, lh + esp);
     ctx.drawImage(imgDAGMA, cw - lw - mx, my, lw, lh);
   }
 }
