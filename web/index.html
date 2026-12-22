@@ -986,7 +986,7 @@ async function guardar(){
   if (FOTOS.length < minF){ banner('err', 'Se exigen mínimo ' + minF + ' fotos de evidencia (llevas ' + FOTOS.length + ').'); window.scrollTo(0, 0); return; }
   if (datos.IDENTIFICACION_CC){
     var dup = await buscarCedula(datos.IDENTIFICACION_CC);
-    if (dup && !confirm('⚠️ Ya existe un registro con la cédula ' + datos.IDENTIFICACION_CC + (dup.NOMBRE_COMPLETO ? ' (' + dup.NOMBRE_COMPLETO + ')' : '') + '.\\n\\n¿Deseas guardarlo de todos modos?')) return;
+    if (dup && !confirm('⚠️ Ya existe un registro con la cédula ' + datos.IDENTIFICACION_CC + (dup.NOMBRE_COMPLETO ? ' (' + dup.NOMBRE_COMPLETO + ')' : '') + '.\n\n¿Deseas guardarlo de todos modos?')) return;
   }
 
   GUARDANDO = true; setGuardando(true);
