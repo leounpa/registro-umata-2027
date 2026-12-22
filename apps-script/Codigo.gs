@@ -103,6 +103,7 @@ function route_(action, d) {
       case 'usuarioAgregar': return apiUsuarioAgregar_(d.nuevoEmail, d.nombre, d.rol, sesion);
       case 'usuarioEliminar': return apiUsuarioEliminar_(d.usuarioEmail, sesion);
       case 'usuarioActualizar': return apiUsuarioActualizar_(d.usuarioEmail, d.estado, d.rol, sesion);
+      case 'usuarioBorrar': return apiUsuarioBorrar_(d.usuarioEmail, sesion);
       default:        return { ok: false, error: 'Acción desconocida: ' + action };
     }
   } catch (err) {
@@ -223,7 +224,7 @@ function apiGuardar_(idRegistro, datos) {
       if (h === 'CARPETA_EVIDENCIAS') return '';
       var v = datos[h];
       if (v == null || v === '') {
-        if (h === 'FECHA_VERIFICACION') return Utilities.formatDate(ahora, TZ, 'yyyy-MM-dd');
+        if (h === 'FECHA_VERIFICACION') return Utilities.formatDate(ahora, TZ, 'yyyy-MM-dd HH:mm');
         return '';
       }
       if (NUMERICOS.indexOf(h) !== -1) {
@@ -256,6 +257,7 @@ function apiActualizar_(idRegistro, datos, sesion) {
     const nota = '[Editado por ' + sesion.email + ' · ' + Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm') + ']';
     const filaNueva = headers.map(function (h, i) {
       if (h === 'ID_REGISTRO' || h === 'CARPETA_EVIDENCIAS') return actual[i];
+      if (h === 'FECHA_VERIFICACION' && sesion.rol !== 'ADMIN') return actual[i];
       var v = datos[h];
       if (h === 'OBSERVACIONES') {
         var obs = String(v == null ? '' : v).trim();
@@ -461,6 +463,20 @@ function apiUsuarioActualizar_(email, estado, rol, sesion) {
   if (rol != null && rol !== '') {
     sh.getRange(fila, headers.indexOf('ROL') + 1).setValue(String(rol).toUpperCase() === 'ADMIN' ? 'ADMIN' : 'USUARIO');
   }
+  return { ok: true, email: email };
+}
+
+/** Borra definitivamente un usuario de la lista de acceso. Solo administrador. */
+function apiUsuarioBorrar_(email, sesion) {
+  if (sesion.rol !== 'ADMIN') return { ok: false, error: 'Solo el administrador puede eliminar usuarios' };
+  email = String(email == null ? '' : email).trim().toLowerCase();
+  if (!email) return { ok: false, error: 'Falta el correo' };
+  if (email === String(OWNER_EMAIL).toLowerCase()) return { ok: false, error: 'No se puede eliminar al dueño de la app' };
+  const sh = ensureSheet_(USERS_TABLE, USER_HEADERS);
+  const headers = getHeaders_(sh);
+  const fila = buscarFila_(sh, headers, 'EMAIL', email);
+  if (!fila) return { ok: false, error: 'Ese correo no está en la lista' };
+  sh.deleteRow(fila);
   return { ok: true, email: email };
 }
 

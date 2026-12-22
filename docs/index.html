@@ -292,7 +292,7 @@ var CAMPOS = [
   {k:'__GPS', l:'Ubicación GPS', t:'gps', full:true},
 
   {sec:'Visita técnica'},
-  {k:'FECHA_VERIFICACION', l:'Fecha de verificación', t:'date'},
+  {k:'FECHA_VERIFICACION', l:'Fecha y hora de visita', t:'datetime'},
   {k:'PUNTAJE', l:'Puntaje', t:'number'},
   {k:'PERSONAL_RESPONSABLE', l:'Personal responsable', t:'text', list:'personal'},
   {k:'N_ACTA_VISITA', l:'N.º acta de visita', t:'text'},
@@ -452,6 +452,7 @@ async function cargarAdmin(){
             '<option value="ADMIN"' + (esAdmin ? ' selected' : '') + '>Administrador</option>' +
           '</select>' +
           '<button type="button" class="btn small ' + (activo ? 'danger' : 'blue') + '" data-estado-user="' + esc(u.EMAIL) + '" data-estado="' + (activo ? 'INACTIVO' : 'ACTIVO') + '">' + (activo ? 'Desactivar' : 'Activar') + '</button>' +
+          '<button type="button" class="btn danger small" data-borrar-user="' + esc(u.EMAIL) + '">🗑️ Eliminar</button>' +
         '</div>';
       return '<div class="user-row' + (activo ? '' : ' inactivo') + '"><div class="datos"><b>' + esc(u.EMAIL) + '</b>' +
         '<span class="rol">' + esc(u.NOMBRE || '') + ' · ' + esc(u.ROL) + ' · ' + esc(activo ? 'ACTIVO' : u.ESTADO) + '</span>' +
@@ -508,6 +509,18 @@ $('btnSalirTop').addEventListener('click', function(){
   if (confirm('¿Cerrar sesión en este dispositivo?')) { cerrarSesion(); cambiarTab('form'); }
 });
 $('adminUsers').addEventListener('click', async function(e){
+  var borrar = e.target.closest('[data-borrar-user]');
+  if (borrar){
+    var emailB = borrar.dataset.borrarUser;
+    if (!confirm('¿Eliminar a ' + emailB + '? Ya no tendrá vínculo con la aplicación. Si lo vuelves a invitar, entrará con el rol que le asignes.')) return;
+    borrar.disabled = true;
+    try {
+      var rb = await apiGet({action:'usuarioBorrar', usuarioEmail: emailB});
+      if (!rb || !rb.ok) throw new Error((rb && rb.error) || 'Error');
+      cargarAdmin();
+    } catch(err){ alert(err.message || err); borrar.disabled = false; }
+    return;
+  }
   var b = e.target.closest('[data-estado-user]');
   if (!b) return;
   var email = b.dataset.estadoUser;
@@ -581,7 +594,9 @@ function renderForm(){
   if (sec) html += '</div></div>';
   $('formBox').innerHTML = html;
   $('formBox').addEventListener('input', function(){ formTouched = true; }, {once:true});
-  setVal('FECHA_VERIFICACION', BOOT.hoy || hoyLocal());
+  setVal('FECHA_VERIFICACION', fechaHoraLocal());
+  var fv = document.querySelector('[data-k="FECHA_VERIFICACION"]');
+  if (fv && !(USER && USER.rol === 'ADMIN')){ fv.disabled = true; fv.title = 'Se llena automáticamente. Solo el administrador puede cambiarla.'; }
 }
 function campoHtml(c){
   var id = 'f_' + c.k;
@@ -604,7 +619,7 @@ function campoHtml(c){
       '<input type="hidden" id="f_LATITUD"><input type="hidden" id="f_LONGITUD"><input type="hidden" id="f_ALTITUD_MSNM"><input type="hidden" id="f_UBICACION_GPS">' +
       '<div class="hint">Usa el GPS del celular para llenar latitud, longitud y altitud. Funciona sin internet: espera unos segundos hasta que la precisión mejore.</div></div>';
   } else {
-    var type = c.t === 'number' ? 'number' : (c.t === 'date' ? 'date' : (c.t === 'email' ? 'email' : (c.t === 'tel' ? 'tel' : 'text')));
+    var type = c.t === 'number' ? 'number' : (c.t === 'date' ? 'date' : (c.t === 'datetime' ? 'datetime-local' : (c.t === 'email' ? 'email' : (c.t === 'tel' ? 'tel' : 'text'))));
     var extra = '';
     if (c.t === 'number') extra += ' step="any" inputmode="decimal"';
     if (c.t === 'tel') extra += ' inputmode="tel"';
@@ -617,6 +632,10 @@ function campoHtml(c){
 function hoyLocal(){
   var d = new Date();
   return d.getFullYear() + '-' + pad(d.getMonth() + 1, 2) + '-' + pad(d.getDate(), 2);
+}
+function fechaHoraLocal(){
+  var d = new Date();
+  return hoyLocal() + 'T' + pad(d.getHours(), 2) + ':' + pad(d.getMinutes(), 2);
 }
 function refrescarDatalists(){
   [['personal','PERSONAL_RESPONSABLE'],['cultivos','TIPO_CULTIVO']].forEach(function(p){
@@ -990,6 +1009,11 @@ function cargarEnFormulario(rec, id){
     var el = document.querySelector('[data-k="' + c.k + '"]');
     if (!el) return;
     var v = rec[c.k]; v = v == null ? '' : String(v);
+    if (c.t === 'datetime' && v){
+      var mm = v.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+      if (mm) v = mm[1] + '-' + mm[2] + '-' + mm[3] + 'T' + mm[4] + ':' + mm[5];
+      else { var dt = new Date(v); if (!isNaN(dt.getTime())) v = dt.getFullYear() + '-' + pad(dt.getMonth() + 1, 2) + '-' + pad(dt.getDate(), 2) + 'T' + pad(dt.getHours(), 2) + ':' + pad(dt.getMinutes(), 2); }
+    }
     if (el.tagName === 'SELECT'){
       if (v && !Array.from(el.options).some(function(o){ return o.value === v; })) el.add(new Option(v, v));
       el.value = v;
@@ -1005,6 +1029,8 @@ function cargarEnFormulario(rec, id){
     else { pill.className = 'pill'; pill.textContent = 'Sin ubicación'; }
   }
   $('cardFotos').style.display = 'none';
+  var fv = document.querySelector('[data-k="FECHA_VERIFICACION"]');
+  if (fv && !(USER && USER.rol === 'ADMIN')){ fv.disabled = true; fv.title = 'Solo el administrador puede cambiarla.'; }
   $('btnGuardar').innerHTML = '💾 Guardar cambios';
   cambiarTab('form');
   banner('info', '✏️ Editando el registro <b>' + esc(id) + '</b>. Al guardar quedará la nota de quién hizo el cambio.');

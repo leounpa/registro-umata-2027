@@ -1,5 +1,5 @@
 /* Service Worker: cachea la app para abrir sin internet */
-const CACHE = 'umata-2027-v13';
+const CACHE = 'umata-2027-v15';
 const ASSETS = [
   './',
   './index.html',
