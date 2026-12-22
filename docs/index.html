@@ -99,6 +99,8 @@
   .user-row .rol{font-size:11px;color:var(--gris);display:block}
   .user-row .cod{font-family:monospace;font-size:12px;letter-spacing:2px;color:var(--azul2);font-weight:700}
   .user-row.inactivo{opacity:.55}
+  .user-actions{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+  .mini-select{width:auto;padding:6px 8px;font-size:12px;border-radius:8px}
   @media (max-width:560px){ .grid{grid-template-columns:1fr} .hdrow{flex-wrap:wrap} }
 </style>
 </head>
@@ -424,11 +426,18 @@ async function cargarAdmin(){
     $('adminUsers').innerHTML = us.map(function(u){
       var esDueno = String(u.EMAIL).toLowerCase() === 'leounpa@gmail.com';
       var activo = String(u.ESTADO).toUpperCase() === 'ACTIVO';
+      var esAdmin = String(u.ROL).toUpperCase() === 'ADMIN';
+      var controles = esDueno ? '<span class="pill ok">Dueño</span>' :
+        '<div class="user-actions">' +
+          '<select class="mini-select" data-rol-user="' + esc(u.EMAIL) + '">' +
+            '<option value="USUARIO"' + (esAdmin ? '' : ' selected') + '>Usuario</option>' +
+            '<option value="ADMIN"' + (esAdmin ? ' selected' : '') + '>Administrador</option>' +
+          '</select>' +
+          '<button type="button" class="btn small ' + (activo ? 'danger' : 'blue') + '" data-estado-user="' + esc(u.EMAIL) + '" data-estado="' + (activo ? 'INACTIVO' : 'ACTIVO') + '">' + (activo ? 'Desactivar' : 'Activar') + '</button>' +
+        '</div>';
       return '<div class="user-row' + (activo ? '' : ' inactivo') + '"><div class="datos"><b>' + esc(u.EMAIL) + '</b>' +
         '<span class="rol">' + esc(u.NOMBRE || '') + ' · ' + esc(u.ROL) + ' · ' + esc(activo ? 'ACTIVO' : u.ESTADO) + '</span>' +
-        '<span class="cod">' + esc(u.CODIGO) + '</span></div>' +
-        (esDueno ? '<span class="pill ok">Dueño</span>' : (activo ? '<button type="button" class="btn danger small" data-quitar="' + esc(u.EMAIL) + '">Quitar</button>' : '<span class="pill">Inactivo</span>')) +
-        '</div>';
+        '<span class="cod">' + esc(u.CODIGO) + '</span></div>' + controles + '</div>';
     }).join('') || '<div class="empty">Sin usuarios.</div>';
   } catch(e){
     $('adminUsers').innerHTML = '<div class="banner err show">' + esc(e.message || e) + '</div>';
@@ -476,15 +485,26 @@ $('btnSalir').addEventListener('click', function(){
   if (confirm('¿Cerrar sesión en este dispositivo?')) { cerrarSesion(); cambiarTab('form'); }
 });
 $('adminUsers').addEventListener('click', async function(e){
-  var b = e.target.closest('[data-quitar]');
+  var b = e.target.closest('[data-estado-user]');
   if (!b) return;
-  var email = b.dataset.quitar;
-  if (!confirm('¿Quitar el acceso a ' + email + '?')) return;
+  var email = b.dataset.estadoUser;
+  var nuevo = b.dataset.estado;
+  b.disabled = true;
   try {
-    var r = await apiGet({action:'usuarioEliminar', usuarioEmail: email});
+    var r = await apiGet({action:'usuarioActualizar', usuarioEmail: email, estado: nuevo});
     if (!r || !r.ok) throw new Error((r && r.error) || 'Error');
     cargarAdmin();
-  } catch(err){ alert(err.message || err); }
+  } catch(err){ alert(err.message || err); b.disabled = false; }
+});
+$('adminUsers').addEventListener('change', async function(e){
+  var sel = e.target.closest('[data-rol-user]');
+  if (!sel) return;
+  sel.disabled = true;
+  try {
+    var r = await apiGet({action:'usuarioActualizar', usuarioEmail: sel.dataset.rolUser, rol: sel.value});
+    if (!r || !r.ok) throw new Error((r && r.error) || 'Error');
+    cargarAdmin();
+  } catch(err){ alert(err.message || err); sel.disabled = false; }
 });
 
 /* ================== API (JSONP para leer, no-cors POST para escribir) ================== */

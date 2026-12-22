@@ -50,6 +50,7 @@ function doGet(e) {
     nuevoEmail: p.nuevoEmail || '',
     usuarioEmail: p.usuarioEmail || '',
     rol: p.rol || '',
+    estado: p.estado || '',
     idRegistro: p.idRegistro || '',
     codigoNuevo: p.codigoNuevo || '',
     q: p.q || '',
@@ -99,6 +100,7 @@ function route_(action, d) {
       case 'usuarios': return apiUsuariosListar_(sesion);
       case 'usuarioAgregar': return apiUsuarioAgregar_(d.nuevoEmail, d.nombre, d.rol, sesion);
       case 'usuarioEliminar': return apiUsuarioEliminar_(d.usuarioEmail, sesion);
+      case 'usuarioActualizar': return apiUsuarioActualizar_(d.usuarioEmail, d.estado, d.rol, sesion);
       default:        return { ok: false, error: 'Acción desconocida: ' + action };
     }
   } catch (err) {
@@ -402,6 +404,25 @@ function apiUsuarioEliminar_(email, sesion) {
   const fila = buscarFila_(sh, headers, 'EMAIL', email);
   if (!fila) return { ok: false, error: 'Ese correo no está en la lista' };
   sh.getRange(fila, headers.indexOf('ESTADO') + 1).setValue('INACTIVO');
+  return { ok: true, email: email };
+}
+
+/** Activa/desactiva o cambia el rol de un usuario. Solo administrador. */
+function apiUsuarioActualizar_(email, estado, rol, sesion) {
+  if (sesion.rol !== 'ADMIN') return { ok: false, error: 'Solo el administrador puede cambiar usuarios' };
+  email = String(email == null ? '' : email).trim().toLowerCase();
+  if (!email) return { ok: false, error: 'Falta el correo' };
+  if (email === String(OWNER_EMAIL).toLowerCase()) return { ok: false, error: 'No se puede cambiar el acceso del dueño de la app' };
+  const sh = ensureSheet_(USERS_TABLE, USER_HEADERS);
+  const headers = getHeaders_(sh);
+  const fila = buscarFila_(sh, headers, 'EMAIL', email);
+  if (!fila) return { ok: false, error: 'Ese correo no está en la lista' };
+  if (estado != null && estado !== '') {
+    sh.getRange(fila, headers.indexOf('ESTADO') + 1).setValue(String(estado).toUpperCase() === 'ACTIVO' ? 'ACTIVO' : 'INACTIVO');
+  }
+  if (rol != null && rol !== '') {
+    sh.getRange(fila, headers.indexOf('ROL') + 1).setValue(String(rol).toUpperCase() === 'ADMIN' ? 'ADMIN' : 'USUARIO');
+  }
   return { ok: true, email: email };
 }
 
