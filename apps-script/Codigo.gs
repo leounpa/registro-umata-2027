@@ -52,6 +52,7 @@ function doGet(e) {
     rol: p.rol || '',
     estado: p.estado || '',
     idRegistro: p.idRegistro || '',
+    datos: p.datos || '',
     codigoNuevo: p.codigoNuevo || '',
     q: p.q || '',
     tipo: p.tipo || '',
