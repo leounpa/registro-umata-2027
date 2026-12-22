@@ -112,6 +112,7 @@
       <div class="sub">Registro de campo · funciona sin internet y se sincroniza solo · <span id="appVer">v3</span></div>
     </div>
     <span class="chip info" id="syncChip">Iniciando…</span>
+    <button type="button" class="chip info" id="btnLoginTop" style="border:1px solid rgba(255,255,255,.25);cursor:pointer">Iniciar sesión</button>
     <button type="button" class="chip info" id="btnSalirTop" style="display:none;border:1px solid rgba(255,255,255,.25);cursor:pointer">Salir</button>
   </div>
 </header>
@@ -126,7 +127,10 @@
 
 <div class="overlay oculto" id="loginOverlay">
   <div class="card login-card">
-    <h2>Acceso a REGISTRO UMATA 2027</h2>
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+      <h2 style="margin-bottom:12px">Acceso a REGISTRO UMATA 2027</h2>
+      <button type="button" class="btn ghost small" id="btnCerrarLogin" title="Cerrar">✕</button>
+    </div>
     <div class="field">
       <label for="loginEmail">Correo electrónico</label>
       <input id="loginEmail" type="email" placeholder="correo@ejemplo.com" autocomplete="username">
@@ -372,9 +376,16 @@ function mostrarLogin(msg){
   $('loginOverlay').classList.remove('oculto');
   $('loginMsg').textContent = msg || 'Ingresa con el correo autorizado y el código que te llegó por correo.';
   if (USER && USER.email) $('loginEmail').value = USER.email;
+  setTimeout(function(){ try { (USER ? $('loginCodigo') : $('loginEmail')).focus(); } catch(e){} }, 100);
 }
 function ocultarLogin(){ $('loginOverlay').classList.add('oculto'); }
-function cerrarSesion(msg){ guardarUser(null); actualizarAdmin(); mostrarLogin(msg); }
+function cerrarSesion(msg){
+  guardarUser(null);
+  actualizarAdmin();
+  $('listBox').innerHTML = '';
+  $('listInfo').textContent = '';
+  if (msg) mostrarLogin(msg); else ocultarLogin();
+}
 
 async function entrar(){
   var email = ($('loginEmail').value || '').trim().toLowerCase();
@@ -385,7 +396,8 @@ async function entrar(){
     var r = await apiGet({action:'acceso', email: email, codigo: codigo});
     if (!r || !r.ok) throw new Error((r && r.error) || 'No se pudo verificar el acceso');
     guardarUser({email: email, codigo: codigo, nombre: r.nombre, rol: r.rol});
-    ocultarLogin(); actualizarAdmin();    $('loginCodigo').value = '';
+    ocultarLogin(); actualizarAdmin();
+    if ($('viewList').classList.contains('on')) cargarLista();    $('loginCodigo').value = '';
     banner('ok', '👋 Bienvenido(a) <b>' + esc(r.nombre || email) + '</b>' + (r.rol === 'ADMIN' ? ' (administrador)' : '') + '.');
     if (CFG.api && navigator.onLine) {
       try {
@@ -417,8 +429,8 @@ async function solicitar(){
 function actualizarAdmin(){
   var esAdmin = !!(USER && USER.rol === 'ADMIN');
   $('tabAdmin').style.display = esAdmin ? '' : 'none';
-  // un usuario normal solo ve Registrar y Registros
-  $('tabCfg').style.display = (USER && !esAdmin) ? 'none' : '';
+  $('tabCfg').style.display = esAdmin ? '' : 'none';
+  $('btnLoginTop').style.display = USER ? 'none' : '';
   $('btnSalirTop').style.display = USER ? '' : 'none';
   if (!esAdmin && ($('viewAdmin').classList.contains('on') || $('viewCfg').classList.contains('on'))) cambiarTab('form');
 }
@@ -487,6 +499,8 @@ $('btnCambiarCodigo').addEventListener('click', async function(){
   $('nuevoCodigo').value = ''; $('nuevoCodigo2').value = '';
   $('cuentaMsg').textContent = '✅ Código cambiado. Úsalo la próxima vez que entres.';
 });
+$('btnLoginTop').addEventListener('click', function(){ mostrarLogin(); });
+$('btnCerrarLogin').addEventListener('click', function(){ ocultarLogin(); });
 $('btnSalir').addEventListener('click', function(){
   if (confirm('¿Cerrar sesión en este dispositivo?')) { cerrarSesion(); cambiarTab('form'); }
 });
@@ -749,6 +763,7 @@ $('btnGuardar').addEventListener('click', guardar);
 
 async function guardar(){
   if (GUARDANDO) return;
+  if (!USER){ banner('warn', 'Inicia sesión para poder registrar.'); mostrarLogin(); return; }
   quitarBanner();
   var datos = formValues();
   datos._nFotos = FOTOS.length;
@@ -834,7 +849,7 @@ async function enviarFoto(f){
 }
 async function sincronizar(){
   if (sincronizando) return;
-  if (!CFG.api || !navigator.onLine) return;
+  if (!USER || !CFG.api || !navigator.onLine) return;
   sincronizando = true; actualizarUI();
   var habiaPendiente = false;
   try {
@@ -867,7 +882,8 @@ async function actualizarUI(){
   var pend = regs.length + fotos.length;
   var chip = $('syncChip');
   var txt, cls = 'info';
-  if (!CFG.api){ txt = '⚙️ Configura la API'; cls = 'warn'; }
+  if (!USER){ txt = '🔒 Sin sesión'; cls = 'warn'; }
+  else if (!CFG.api){ txt = '⚙️ Configura la API'; cls = 'warn'; }
   else if (sincronizando){ txt = '🔄 Sincronizando…'; }
   else if (!navigator.onLine){ txt = '📴 Sin conexión' + (pend ? ' · ' + pend + ' por subir' : ''); cls = 'warn'; }
   else if (pend){ txt = '⏳ ' + pend + ' por subir'; cls = 'warn'; }
@@ -890,6 +906,7 @@ async function refrescarRemoto(){
   return r;
 }
 async function cargarLista(){
+  if (!USER){ $('listBox').innerHTML = '<div class="empty">Inicia sesión para ver los registros.</div>'; $('listInfo').textContent = ''; return; }
   var q = ($('q').value || '').trim().toLowerCase();
   var pendRegs = [], pendFotos = [], cache = null, remotoErr = null;
   try { pendRegs = await dbAll('registros'); pendFotos = await dbAll('fotos'); cache = await dbGet('cache', 'lista'); } catch (e){}
@@ -1128,7 +1145,6 @@ setInterval(function(){
   cargarCfg();
   cargarUser();
   actualizarAdmin();
-  if (!USER) mostrarLogin();
   actualizarRed();
   try {
     var c = await dbGet('cache', 'boot');
