@@ -29,12 +29,13 @@ const HEADERS = ['ID_REGISTRO','CORREGIMIENTO','EDAD','NOMBRE_COMPLETO','IDENTIF
 const PHOTO_HEADERS = ['ID_FOTO', 'ID_REGISTRO', 'FOTO'];
 const USERS_TABLE   = 'USUARIOS_APP';
 const RESP_TABLE    = 'EST_RESPONSABLES';
+const CONSOLIDADO_TABLE = 'CONSOLIDADO DE PRODUCCIÓN';
 const USER_HEADERS  = ['EMAIL', 'NOMBRE', 'CARGO', 'ROL', 'CODIGO', 'ESTADO', 'CREADO'];
 const OWNER_EMAIL   = 'leounpa@gmail.com'; // correo dueño de la app
 const APP_URL       = 'https://leounpa.github.io/registro-umata-2027/'; // enlace público de la PWA
 const NUMERICOS = ['EDAD','AREA_PREDIO','LATITUD','LONGITUD','ALTITUD_MSNM','PUNTAJE'];
 const REQUERIDOS = ['CORREGIMIENTO','NOMBRE_COMPLETO','IDENTIFICACION_CC'];
-const NO_CORREGIMIENTOS = ['REGISTRO_CAMPO','EVIDENCIAS_FOTOS','CONSOLIDADO_GENERAL','SELECCIONADOS_TOP','USUARIOS_APP'];
+const NO_CORREGIMIENTOS = ['REGISTRO_CAMPO','EVIDENCIAS_FOTOS','CONSOLIDADO_GENERAL','SELECCIONADOS_TOP','USUARIOS_APP','CONSOLIDADO DE PRODUCCIÓN'];
 const CORREGIMIENTOS_DEFECTO = ['SALADITO','LA_BUITRERA','VILLACARMELO','EL_HORMIGUERO','GOLONDRINAS',
   'LA_PAZ','MONTEBELLO','PICHINDE','NAVARRO','LA_ELVIRA','LA_LEONERA','FELIDIA','LOS_ANDES',
   'LA_CASTILLA','PANCE'];
@@ -100,6 +101,7 @@ function route_(action, d) {
       case 'guardar': return apiGuardar_(d.idRegistro, d.datos, sesion);
       case 'actualizar': return apiActualizar_(d.idRegistro, d.datos, sesion);
       case 'responsables': return apiResponsables_(sesion);
+      case 'consolidado': return apiConsolidado_(sesion);
       case 'foto':    return apiSubirFoto_(d.idRegistro, d.idFoto, d.mime, d.base64);
       case 'eliminar': return apiEliminar_(d.idRegistro, sesion);
       case 'cambiarCodigo': return apiCambiarCodigo_(d.codigoNuevo, sesion);
@@ -576,6 +578,130 @@ function actualizarResponsables_() {
   est.getRange(5, 2, 25, 2).clearContent();
   if (orden.length) est.getRange(5, 2, orden.length, 2).setValues(orden.map(function (n) { return [n, counts[n]]; }));
   return orden.map(function (n) { return { nombre: n, atenciones: counts[n] }; });
+}
+
+/* ============================ Consolidado agrícola ============================ */
+
+const HA_POR_UNIDAD = { 'HECTAREAS': 1, 'HECTÁREAS': 1, 'HA': 1, 'M2': 0.0001, 'M²': 0.0001, 'METROS CUADRADOS': 0.0001, 'FANEGADAS': 0.64, 'PLAZAS': 0.64 };
+
+function apiConsolidado_(sesion) {
+  if (sesion.rol !== 'ADMIN') return { ok: false, error: 'Solo el administrador puede ver el consolidado' };
+  return { ok: true, resumen: actualizarConsolidado_() };
+}
+
+function normalizarClave_(s) {
+  return String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+}
+
+/** Recalcula la pestaña CONSOLIDADO (áreas por corregimiento/vereda/ciudad y cultivos con %). Solo administrador. */
+function actualizarConsolidado_() {
+  const sh = ensureSheet_(TABLE, HEADERS);
+  const headers = getHeaders_(sh);
+  const last = sh.getLastRow();
+  const ix = {};
+  ['CORREGIMIENTO', 'VEREDA_SECTOR', 'AREA_PREDIO', 'UNIDAD_AREA', 'TIPO_CULTIVO'].forEach(function (h) { ix[h] = headers.indexOf(h); });
+  const filas = last >= 2 ? sh.getRange(2, 1, last - 1, headers.length).getValues() : [];
+  const porCorr = {}, porVereda = {}, cultivos = {};
+  let areaTotal = 0, n = 0, sinArea = 0, menciones = 0;
+  filas.forEach(function (r) {
+    if (!limpiar_(r[0])) return;
+    n++;
+    const corr = limpiar_(r[ix.CORREGIMIENTO]) || 'SIN CORREGIMIENTO';
+    const ver = limpiar_(r[ix.VEREDA_SECTOR]) || 'SIN VEREDA';
+    const area = Number(String(r[ix.AREA_PREDIO] == null ? '' : r[ix.AREA_PREDIO]).replace(',', '.'));
+    const unidad = String(r[ix.UNIDAD_AREA] == null ? '' : r[ix.UNIDAD_AREA]).trim().toUpperCase();
+    const ha = (!isNaN(area) && area > 0) ? area * (HA_POR_UNIDAD[unidad] != null ? HA_POR_UNIDAD[unidad] : 1) : 0;
+    if (!ha) sinArea++;
+    areaTotal += ha;
+    if (!porCorr[corr]) porCorr[corr] = { n: 0, ha: 0 };
+    porCorr[corr].n++; porCorr[corr].ha += ha;
+    const kv = corr + '||' + ver;
+    if (!porVereda[kv]) porVereda[kv] = { corr: corr, ver: ver, n: 0, ha: 0 };
+    porVereda[kv].n++; porVereda[kv].ha += ha;
+    String(r[ix.TIPO_CULTIVO] == null ? '' : r[ix.TIPO_CULTIVO]).split(/[,;/]|\sy\s/i)
+      .map(function (x) { return x.trim(); }).filter(Boolean).forEach(function (c) {
+        const k = normalizarClave_(c);
+        if (!k) return;
+        if (!cultivos[k]) cultivos[k] = { nombre: c.charAt(0).toUpperCase() + c.slice(1), n: 0 };
+        cultivos[k].n++; menciones++;
+      });
+  });
+  const corrs = Object.keys(porCorr).sort(function (a, b) { return porCorr[b].ha - porCorr[a].ha; });
+  const veredas = Object.keys(porVereda).sort(function (a, b) { return porVereda[b].ha - porVereda[a].ha; });
+  const tops = Object.keys(cultivos).sort(function (a, b) { return cultivos[b].n - cultivos[a].n; }).slice(0, 12);
+  const totalMenciones = menciones || 1;
+
+  const est = ensureSheet_(CONSOLIDADO_TABLE, ['CONSOLIDADO DE PRODUCCIÓN']);
+  est.getCharts().forEach(function (c) { est.removeChart(c); });
+  est.clear();
+  est.setHiddenGridlines(true);
+  est.getRange('A1').setValue('CONSOLIDADO DE PRODUCCIÓN · ' + Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm')).setFontWeight('bold').setFontSize(14);
+  est.getRange('A2').setValue('Áreas convertidas a hectáreas (ha). Registros sin área: ' + sinArea).setFontColor('#666666');
+
+  // TOTAL CIUDAD
+  est.getRange(4, 1, 1, 3).setValues([['TOTAL CIUDAD', 'REGISTROS', 'AREA (ha)']]).setFontWeight('bold').setBackground('#dbe9d5');
+  est.getRange(5, 1, 1, 3).setValues([['Todos los corregimientos', n, areaTotal]]);
+  est.getRange(5, 3).setNumberFormat('0.00');
+
+  // POR CORREGIMIENTO
+  let f = 7;
+  est.getRange(f, 1, 1, 4).setValues([['POR CORREGIMIENTO', 'REGISTROS', 'AREA (ha)', 'PROMEDIO (ha)']]).setFontWeight('bold').setBackground('#dbe9d5');
+  const filaCorr = f + 1;
+  if (corrs.length) {
+    est.getRange(filaCorr, 1, corrs.length, 4).setValues(corrs.map(function (c) { return [c, porCorr[c].n, porCorr[c].ha, porCorr[c].n ? porCorr[c].ha / porCorr[c].n : 0]; }));
+    est.getRange(filaCorr, 3, corrs.length, 2).setNumberFormat('0.00');
+  }
+  f = filaCorr + Math.max(corrs.length, 1) + 2;
+
+  // POR VEREDA
+  est.getRange(f, 1, 1, 4).setValues([['POR VEREDA', 'REGISTROS', 'AREA (ha)', 'PROMEDIO (ha)']]).setFontWeight('bold').setBackground('#dbe9d5');
+  const filaVer = f + 1;
+  if (veredas.length) {
+    est.getRange(filaVer, 1, veredas.length, 4).setValues(veredas.map(function (k) { const v = porVereda[k]; return [v.corr + ' / ' + v.ver, v.n, v.ha, v.n ? v.ha / v.n : 0]; }));
+    est.getRange(filaVer, 3, veredas.length, 2).setNumberFormat('0.00');
+  }
+  f = filaVer + Math.max(veredas.length, 1) + 2;
+
+  // CULTIVOS
+  est.getRange(f, 1, 1, 3).setValues([['CULTIVO', 'CANTIDAD', '% DEL TOTAL']]).setFontWeight('bold').setBackground('#dbe9d5');
+  const filaCult = f + 1;
+  if (tops.length) {
+    est.getRange(filaCult, 1, tops.length, 3).setValues(tops.map(function (k) {
+      return [cultivos[k].nombre, cultivos[k].n, Math.round(cultivos[k].n * 1000 / totalMenciones) / 10];
+    }));
+    est.getRange(filaCult, 3, tops.length, 1).setNumberFormat('0.0"%"');
+  }
+  est.getRange(f + Math.max(tops.length, 1) + 1, 1).setValue('Porcentaje sobre ' + menciones + ' menciones de cultivos (un registro puede tener varios).').setFontColor('#666666');
+  est.autoResizeColumns(1, 4);
+
+  // GRAFICOS
+  const ss = sh.getParent();
+  if (corrs.length) {
+    try {
+      const ch1 = ss.newChart().setChartType(Charts.ChartType.BAR)
+        .addRange(est.getRange(filaCorr, 1, corrs.length, 1))
+        .addRange(est.getRange(filaCorr, 3, corrs.length, 1))
+        .setPosition(4, 6, 0, 0).setTitle('Área por corregimiento (ha)')
+        .setOption('legend', { position: 'none' }).build();
+      est.insertChart(ch1);
+    } catch (e) { /* si no hay gráficos disponibles, quedan las tablas */ }
+  }
+  if (tops.length) {
+    try {
+      const ch2 = ss.newChart().setChartType(Charts.ChartType.PIE)
+        .addRange(est.getRange(filaCult, 1, tops.length, 2))
+        .setPosition(filaCult, 6, 0, 0).setTitle('Cultivos más frecuentes').build();
+      est.insertChart(ch2);
+    } catch (e) {}
+  }
+
+  return {
+    totalRegistros: n,
+    areaTotalHa: Math.round(areaTotal * 100) / 100,
+    sinArea: sinArea,
+    corregimientos: corrs.map(function (c) { return { nombre: c, registros: porCorr[c].n, ha: Math.round(porCorr[c].ha * 100) / 100 }; }),
+    cultivos: tops.map(function (k) { return { nombre: cultivos[k].nombre, cantidad: cultivos[k].n, porcentaje: Math.round(cultivos[k].n * 1000 / totalMenciones) / 10 }; })
+  };
 }
 
 /* ============================ Utilidades ============================ */
