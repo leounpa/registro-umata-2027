@@ -453,7 +453,11 @@ function actualizarAdmin(){
   $('btnLoginTop').style.display = USER ? 'none' : '';
   $('btnSalirTop').style.display = USER ? '' : 'none';
   var chipU = $('userChip');
-  if (USER){ chipU.style.display = ''; chipU.textContent = '👤 ' + (USER.nombre || USER.email) + (USER.cargo ? ' · ' + USER.cargo : ''); }
+  if (USER){
+    chipU.style.display = '';
+    chipU.textContent = '👤 ' + (USER.nombre || USER.email) + (USER.cargo ? ' · ' + USER.cargo : '');
+    chipU.title = (USER.email || '') + (USER.cargo ? ' · ' + USER.cargo : '');
+  }
   else { chipU.style.display = 'none'; }
   if (!esAdmin && ($('viewAdmin').classList.contains('on') || $('viewCfg').classList.contains('on'))) cambiarTab('form');
 }
