@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """
 Genera la presentación REGISTRO UMATA (PowerPoint) con capturas de la interfaz.
 Uso:  python presentacion\\generar_pptx.py
@@ -72,9 +72,11 @@ def titulo(slide, txt, sub=None):
         texto(slide, 0.95, 1.12, 11.5, 0.5, sub, size=14, color=GRIS)
 
 
-def pie(slide, n):
+PAGINA = [0]
+def pie(slide):
     texto(slide, 0.7, 7.05, 8, 0.3, 'REGISTRO UMATA · UMATA Cali', size=10, color=GRIS)
-    texto(slide, 12.2, 7.05, 0.5, 0.3, str(n), size=10, color=GRIS, align=PP_ALIGN.RIGHT)
+    PAGINA[0] += 1
+    texto(slide, 12.2, 7.05, 0.5, 0.3, str(PAGINA[0]), size=10, color=GRIS, align=PP_ALIGN.RIGHT)
 
 
 def vineta(slide, x, y, w, titulo_v, detalle, color=VERDE, alto=0.95, tam_tit=16, tam_det=12):
@@ -119,7 +121,7 @@ def crear():
         '3. La base de datos: Google Sheet REGISTRO_CAMPO + carpeta de evidencias en Drive.',
         'Sin servidores propios, sin licencias por usuario y sin costo mensual.'
     ], size=14, color=TEXTO, espaciado=4)
-    pie(s, 2)
+    pie(s)
 
     # ---------- 3. ¿Para qué sirve? ----------
     s = slide_nueva(prs)
@@ -135,7 +137,7 @@ def crear():
     for tit, det in filas:
         vineta(s, 0.8, y, 11.6, tit, det, VERDE if filas.index((tit, det)) % 2 == 0 else AZUL, alto=0.95, tam_tit=15, tam_det=12)
         y += 1.0
-    pie(s, 3)
+    pie(s)
 
     # ---------- 4. Funciona sin internet ----------
     s = slide_nueva(prs)
@@ -155,7 +157,7 @@ def crear():
         texto(s, x + 0.18, 2.75, 1.95, 2.0, d, size=12, color=TEXTO)
         x += 2.42
     texto(s, 0.8, 5.4, 11.8, 1.0, ['También sincroniza al abrir la app, al volver a ella, cada 30 segundos si hay pendientes', 'y con el botón "Sincronizar ahora". Cada envío es idempotente: nunca duplica registros.'], size=13, color=GRIS)
-    pie(s, 4)
+    pie(s)
 
     # ---------- 5. Acceso (captura login) ----------
     s = slide_nueva(prs)
@@ -168,7 +170,7 @@ def crear():
         '• Si el equipo ya está registrado, entra directo sin pedir nada.',
         '• El dueño de la app se crea solo con rol de administrador.',
     ], size=14, color=TEXTO, espaciado=8)
-    pie(s, 5)
+    pie(s)
 
     # ---------- 6. Formulario (captura) ----------
     s = slide_nueva(prs)
@@ -182,7 +184,21 @@ def crear():
         '• Fecha y hora de visita automáticas.',
         '• 3 fotos de evidencia por registro.',
     ], size=14, color=TEXTO, espaciado=8)
-    pie(s, 6)
+    pie(s)
+
+    # ---------- Sello en las fotos ----------
+    s = slide_nueva(prs)
+    titulo(s, 'Sello en las fotos', 'Cada evidencia queda marcada con la ubicación y el logo DAGMA.')
+    captura(s, '06-sello.png', 0.8, 1.8, 7.4)
+    texto(s, 8.6, 2.0, 4.0, 0.5, 'La foto incluye', size=20, color=VERDE_OSC, bold=True)
+    texto(s, 8.6, 2.6, 4.1, 3.5, [
+        '• Corregimiento y departamento.',
+        '• Vereda o lugar.',
+        '• Latitud, longitud y altitud.',
+        '• Logo DAGMA arriba a la derecha.',
+        '• Se dibuja en el celular: funciona sin internet.',
+    ], size=14, color=TEXTO, espaciado=6)
+    pie(s)
 
     # ---------- 7. Lista (captura) ----------
     s = slide_nueva(prs)
@@ -196,7 +212,7 @@ def crear():
         '• "Editar" para corregir datos.',
         '• "Eliminar" solo para administradores.',
     ], size=14, color=TEXTO, espaciado=8)
-    pie(s, 7)
+    pie(s)
 
     # ---------- 8. Detalle (captura) ----------
     s = slide_nueva(prs)
@@ -209,7 +225,7 @@ def crear():
         '• La fecha de visita solo la puede cambiar el administrador.',
         '• Los datos quedan respaldados en tu Google Sheet.',
     ], size=14, color=TEXTO, espaciado=8)
-    pie(s, 8)
+    pie(s)
 
     # ---------- 9. Evidencias en Drive ----------
     s = slide_nueva(prs)
@@ -233,7 +249,7 @@ def crear():
         '• Cada foto lleva el ID del registro y su consecutivo (F01, F02, F03).',
         '• La URL de la carpeta queda guardada en la columna CARPETA_EVIDENCIAS.',
     ], size=14, color=TEXTO, espaciado=8)
-    pie(s, 9)
+    pie(s)
 
     # ---------- 10. Admin (captura) ----------
     s = slide_nueva(prs)
@@ -241,14 +257,14 @@ def crear():
     captura(s, '05-admin.png', 0.8, 1.8, 7.4)
     texto(s, 8.6, 2.0, 4.0, 0.5, 'Desde el panel', size=20, color=VERDE_OSC, bold=True)
     texto(s, 8.6, 2.6, 4.1, 3.5, [
-        '• Invitar por correo (usuario o administrador).',
+        '• Invitar por correo con rol y cargo (usuario o administrador).',
         '• Enviar la invitación automáticamente.',
         '• Activar o desactivar a cada persona.',
         '• Convertir usuario en administrador.',
         '• Eliminar el acceso de quien ya no la usa.',
         '• Ver el código de acceso de cada uno.',
     ], size=14, color=TEXTO, espaciado=6)
-    pie(s, 10)
+    pie(s)
 
     # ---------- 11. Roles ----------
     s = slide_nueva(prs)
@@ -273,7 +289,7 @@ def crear():
         '• NO puede eliminar ni cambiar la fecha',
         '• NO ve Ajustes ni Admin',
     ], size=14, color=TEXTO, espaciado=6)
-    pie(s, 11)
+    pie(s)
 
     # ---------- 12. Cómo empezar ----------
     s = slide_nueva(prs)
@@ -287,7 +303,7 @@ def crear():
         '4. Llena el registro, toma las fotos y toca "Guardar registro".',
         '5. Comparte el enlace con las personas que autorices desde la pestaña Admin.',
     ], size=16, color=TEXTO, espaciado=10)
-    pie(s, 12)
+    pie(s)
 
     # ---------- 13. Cierre ----------
     s = slide_nueva(prs)
