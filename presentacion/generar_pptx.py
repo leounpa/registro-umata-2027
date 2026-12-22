@@ -291,6 +291,104 @@ def crear():
     ], size=14, color=TEXTO, espaciado=6)
     pie(s)
 
+    # ---------- Uso, tiempo y capacidad ----------
+    s = slide_nueva(prs)
+    titulo(s, 'Modo de uso, tiempo y capacidad', 'Se puede usar todo el año y por varias personas a la vez.')
+    filas = [
+        ('Cómo se usa', 'Se abre el enlace en el celular o tablet, se agrega a la pantalla de inicio y se inicia sesión. Luego se registra y se guarda.'),
+        ('Cuánto tiempo dura', 'Sin fecha de vencimiento: se puede seguir usando año tras año (los datos quedan en el Google Sheet).'),
+        ('Cuántas personas', '10 a 20 personas registrando al mismo tiempo sin problema (el backend soporta ~30 ejecuciones simultáneas).'),
+        ('Volumen de trabajo', 'Cientos de registros al día. El límite real es la cuota diaria de Google, que se reinicia cada día.'),
+        ('Sin internet', 'Funciona sin señal: guarda en el celular y sincroniza cuando vuelve la conexión.'),
+    ]
+    y = 1.85
+    for tit_v, det in filas:
+        vineta(s, 0.8, y, 11.6, tit_v, det, VERDE if filas.index((tit_v, det)) % 2 == 0 else AZUL, alto=0.95, tam_tit=15, tam_det=12)
+        y += 1.0
+    pie(s)
+
+    # ---------- ¿Hay que pagar? ----------
+    s = slide_nueva(prs)
+    titulo(s, '¿Hay que pagar por el uso?', 'No: la app no tiene costo mensual ni licencias por usuario.')
+    vineta(s, 0.8, 2.0, 3.8, 'Gratis', 'Usa la cuenta gratuita de Google: Sheets, Drive y Apps Script.', VERDE)
+    vineta(s, 4.8, 2.0, 3.8, 'Sin licencias', 'No se paga por cada persona que use la app (a diferencia de AppSheet).', AZUL)
+    vineta(s, 8.8, 2.0, 3.8, 'Único costo opcional', 'Si se llena el Drive gratuito (15 GB): Google One de 100 GB ≈ $1.99/mes.', VERDE)
+    caja(s, 0.8, 3.5, 11.8, 1.7, VERDE_CLARO)
+    texto(s, 1.1, 3.75, 11.2, 1.3, [
+        'La PWA, el backend y la base de datos corren en servicios gratuitos de Google.',
+        'No hay servidores propios ni contrato mensual.',
+        'AppSheet (la otra app) sí cobra por usuario; esta versión web no.'
+    ], size=14, color=TEXTO, espaciado=6)
+    pie(s)
+
+    # ---------- Consolidado para políticas públicas ----------
+    s = slide_nueva(prs)
+    titulo(s, 'Consolidado para políticas públicas', 'Los datos se convierten en tablas y gráficos listos para decidir.')
+    captura(s, '07-consolidado.png', 0.8, 1.8, 7.4)
+    texto(s, 8.6, 2.0, 4.0, 0.5, 'Qué permite ver', size=20, color=VERDE_OSC, bold=True)
+    texto(s, 8.6, 2.6, 4.1, 3.8, [
+        '• Área destinada a la agricultura por corregimiento, por vereda y total de la ciudad.',
+        '• Promedio de tierra por productor en cada zona.',
+        '• Cultivos más frecuentes con su porcentaje.',
+        '• Con eso se prioriza la inversión, se focalizan programas y se comparan veredas.',
+        '• Se actualiza sola cada vez que el administrador abre el panel.',
+    ], size=13, color=TEXTO, espaciado=6)
+    pie(s)
+
+    # ---------- Hojas de la base de datos ----------
+    hojas = [
+        ('REGISTRO_CAMPO', 'La tabla principal de registros', '08-registro-campo.png', [
+            '• Una fila por productor registrado.',
+            '• 29 columnas: productor, finca, GPS, visita y evidencias.',
+            '• El personal responsable se escribe solo con el usuario conectado.',
+            '• Guarda el enlace de la carpeta de evidencias de cada registro.']),
+        ('EVIDENCIAS_FOTOS', 'Las fotos de cada registro', '09-evidencias.png', [
+            '• Una fila por foto subida.',
+            '• ID_FOTO con consecutivo (F01, F02, F03).',
+            '• ID_REGISTRO conecta la foto con su productor.',
+            '• FOTO guarda el enlace del archivo en Drive.']),
+        ('USUARIOS_APP', 'Quién puede usar la app', '10-usuarios.png', [
+            '• Correos autorizados con nombre y cargo.',
+            '• Rol: ADMIN o USUARIO.',
+            '• Código personal de acceso.',
+            '• Estado ACTIVO o INACTIVO.']),
+        ('EST_RESPONSABLES', 'Atenciones por responsable', '11-est-responsables.png', [
+            '• Atenciones realizadas por cada responsable.',
+            '• Porcentaje de atención en el año.',
+            '• Desagrega atenciones afro, mujeres y hombres.',
+            '• Total general al pie y gráfico.']),
+        ('EST_GENERO', 'Estadística por género', '12-est-genero.png', [
+            '• Cuántas mujeres y hombres se atienden.',
+            '• Porcentaje y gráfico circular.',
+            '• Desglose por cada corregimiento.']),
+        ('EST_AFRO', 'Estadística afro', '13-est-afro.png', [
+            '• Población afrocolombiana atendida y no atendida.',
+            '• Porcentaje y gráficos comparativos.',
+            '• Desglose por cada corregimiento.']),
+        ('EST_ORG_Y_TRANSF', 'Asociación y transformación', '14-est-org.png', [
+            '• Pertenece a asociación (SI/NO).',
+            '• Pertenece a consejo comunitario.',
+            '• Realiza transformación de alimentos.',
+            '• Cada pregunta con su tabla y gráfico.']),
+        ('CONSOLIDADO_GENERAL', 'Resumen general por corregimiento', '15-consolidado-general.png', [
+            '• Los 15 corregimientos con inscritos y puntajes.',
+            '• Seleccionados por cupo y lista de espera.',
+            '• Puntaje máximo y promedio.',
+            '• Afro, mujeres y hombres. El cupo se ajusta en la hoja.']),
+        ('SELECCIONADOS_TOP', 'Los mejores puntajes', '16-seleccionados.png', [
+            '• Seleccionados automáticos por puntaje.',
+            '• Hasta el cupo definido por corregimiento.',
+            '• Puesto, nombre, cédula y contacto.',
+            '• Listo para llamar o visitar.']),
+    ]
+    for nombre_hoja, sub_hoja, arch_hoja, puntos in hojas:
+        s = slide_nueva(prs)
+        titulo(s, nombre_hoja, sub_hoja)
+        captura(s, arch_hoja, 0.8, 1.8, 7.4)
+        texto(s, 8.6, 2.0, 4.0, 0.5, 'Qué contiene', size=20, color=VERDE_OSC, bold=True)
+        texto(s, 8.6, 2.6, 4.1, 3.8, puntos, size=13, color=TEXTO, espaciado=6)
+        pie(s)
+
     # ---------- 12. Cómo empezar ----------
     s = slide_nueva(prs)
     titulo(s, 'Cómo empezar', 'Todo está en línea y funcionando.')
