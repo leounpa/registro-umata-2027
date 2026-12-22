@@ -682,7 +682,8 @@ function actualizarConsolidado_() {
       const ch1 = est.newChart().setChartType(Charts.ChartType.BAR)
         .addRange(est.getRange(filaCorr, 1, corrs.length, 1))
         .addRange(est.getRange(filaCorr, 3, corrs.length, 1))
-        .setPosition(4, 6, 0, 0).setTitle('Área por corregimiento (ha)')
+        .setPosition(4, 6, 0, 0)
+        .setOption('title', 'Área por corregimiento (ha)')
         .setOption('legend', { position: 'none' }).build();
       est.insertChart(ch1);
     } catch (e) { /* si no hay gráficos disponibles, quedan las tablas */ }
@@ -691,7 +692,8 @@ function actualizarConsolidado_() {
     try {
       const ch2 = est.newChart().setChartType(Charts.ChartType.PIE)
         .addRange(est.getRange(filaCult, 1, tops.length, 2))
-        .setPosition(filaCult, 6, 0, 0).setTitle('Cultivos más frecuentes').build();
+        .setPosition(filaCult, 6, 0, 0)
+        .setOption('title', 'Cultivos más frecuentes').build();
       est.insertChart(ch2);
     } catch (e) {}
   }
