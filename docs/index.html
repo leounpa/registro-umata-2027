@@ -779,22 +779,26 @@ function capturarGPS(){
 /* ================== Fotos ================== */
 var imgDAGMA = new Image();
 imgDAGMA.src = 'icons/dagma.png';
+var DEPARTAMENTO = 'Valle del Cauca';
 function selloActual(){
-  var lat = ($('f_LATITUD') || {}).value || '';
-  var lon = ($('f_LONGITUD') || {}).value || '';
-  var alt = ($('f_ALTITUD_MSNM') || {}).value || '';
-  var lugar = [getVal('VEREDA_SECTOR'), getVal('CORREGIMIENTO')].filter(Boolean).join(', ');
-  return { lat: lat, lon: lon, alt: alt, lugar: lugar };
+  return {
+    lat: ($('f_LATITUD') || {}).value || '',
+    lon: ($('f_LONGITUD') || {}).value || '',
+    alt: ($('f_ALTITUD_MSNM') || {}).value || '',
+    departamento: DEPARTAMENTO,
+    corregimiento: getVal('CORREGIMIENTO'),
+    lugar: getVal('VEREDA_SECTOR')
+  };
 }
 function dibujarSello(ctx, cw, ch, sello){
   if (!sello) return;
-  var d = new Date();
-  var fecha = pad(d.getDate(),2) + '/' + pad(d.getMonth()+1,2) + '/' + d.getFullYear() + ' ' + pad(d.getHours(),2) + ':' + pad(d.getMinutes(),2);
   var lineas = [];
+  var cabecera = [sello.corregimiento, sello.departamento].filter(Boolean).join(', ');
+  if (cabecera) lineas.push(cabecera);
   if (sello.lugar) lineas.push(sello.lugar);
   var coord = [sello.lat, sello.lon].filter(Boolean).join(', ');
   if (coord) lineas.push(coord + (sello.alt ? ' · ' + sello.alt + ' msnm' : ''));
-  lineas.push(fecha);
+  if (!lineas.length) return;
   var esp = Math.round(ch * 0.02);
   var fs = Math.max(12, Math.round(ch * 0.032));
   ctx.font = 'bold ' + fs + 'px Arial';
@@ -1176,7 +1180,7 @@ $('listBox').addEventListener('click', function(e){
     if (!files.length) return;
     var enviadas = 0;
     var rec = (LISTA_ACTUAL || []).filter(function(x){ return x.ID_REGISTRO === id; })[0] || {};
-    var sello = { lat: rec.LATITUD || '', lon: rec.LONGITUD || '', alt: rec.ALTITUD_MSNM || '', lugar: [rec.VEREDA_SECTOR, rec.CORREGIMIENTO].filter(Boolean).join(', ') };
+    var sello = { lat: rec.LATITUD || '', lon: rec.LONGITUD || '', alt: rec.ALTITUD_MSNM || '', departamento: DEPARTAMENTO, corregimiento: rec.CORREGIMIENTO || '', lugar: rec.VEREDA_SECTOR || '' };
     try {
       for (var i = 0; i < files.length; i++){
         var f = await comprimirImagen(files[i], null, null, sello);
