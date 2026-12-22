@@ -51,6 +51,7 @@ function doGet(e) {
     usuarioEmail: p.usuarioEmail || '',
     rol: p.rol || '',
     idRegistro: p.idRegistro || '',
+    codigoNuevo: p.codigoNuevo || '',
     q: p.q || '',
     tipo: p.tipo || '',
     ids: p.ids ? String(p.ids).split(',') : []
@@ -94,6 +95,7 @@ function route_(action, d) {
       case 'guardar': return apiGuardar_(d.idRegistro, d.datos);
       case 'foto':    return apiSubirFoto_(d.idRegistro, d.idFoto, d.mime, d.base64);
       case 'eliminar': return apiEliminar_(d.idRegistro, sesion);
+      case 'cambiarCodigo': return apiCambiarCodigo_(d.codigoNuevo, sesion);
       case 'usuarios': return apiUsuariosListar_(sesion);
       case 'usuarioAgregar': return apiUsuarioAgregar_(d.nuevoEmail, d.nombre, d.rol, sesion);
       case 'usuarioEliminar': return apiUsuarioEliminar_(d.usuarioEmail, sesion);
@@ -401,6 +403,18 @@ function apiUsuarioEliminar_(email, sesion) {
   if (!fila) return { ok: false, error: 'Ese correo no está en la lista' };
   sh.getRange(fila, headers.indexOf('ESTADO') + 1).setValue('INACTIVO');
   return { ok: true, email: email };
+}
+
+/** Cambia el código de acceso del usuario que tiene la sesión. */
+function apiCambiarCodigo_(codigoNuevo, sesion) {
+  codigoNuevo = String(codigoNuevo == null ? '' : codigoNuevo).trim().toUpperCase();
+  if (!/^[A-Z0-9]{4,12}$/.test(codigoNuevo)) return { ok: false, error: 'El código debe tener entre 4 y 12 letras o números' };
+  const sh = ensureSheet_(USERS_TABLE, USER_HEADERS);
+  const headers = getHeaders_(sh);
+  const fila = buscarFila_(sh, headers, 'EMAIL', sesion.email);
+  if (!fila) return { ok: false, error: 'No se encontró tu usuario' };
+  sh.getRange(fila, headers.indexOf('CODIGO') + 1).setValue(codigoNuevo);
+  return { ok: true, email: sesion.email };
 }
 
 /** Elimina un registro (fila, fotos y carpeta de Drive). Solo administrador. */

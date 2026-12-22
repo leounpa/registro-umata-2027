@@ -200,6 +200,23 @@
       <div class="hint" style="margin-top:8px">La app intenta sincronizar sola al guardar, al abrir y cada vez que vuelve el internet. También puedes hacerlo aquí.</div>
     </div>
     <div class="card">
+      <h2>Mi cuenta</h2>
+      <div id="miCuenta" style="font-size:13px;margin-bottom:10px"></div>
+      <div class="field" style="margin-bottom:8px">
+        <label for="nuevoCodigo">Nuevo código de acceso</label>
+        <input id="nuevoCodigo" maxlength="12" placeholder="Ej: M4T7KP" autocomplete="new-password" style="text-transform:uppercase;letter-spacing:2px">
+      </div>
+      <div class="field" style="margin-bottom:8px">
+        <label for="nuevoCodigo2">Repite el código</label>
+        <input id="nuevoCodigo2" maxlength="12" placeholder="Repite el código" autocomplete="new-password" style="text-transform:uppercase;letter-spacing:2px">
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn blue small" id="btnCambiarCodigo">Cambiar código</button>
+        <button type="button" class="btn ghost small" id="btnSalir">Cerrar sesión</button>
+      </div>
+      <div id="cuentaMsg" class="hint" style="margin-top:8px"></div>
+    </div>
+    <div class="card">
       <h2>Acerca de</h2>
       <div class="hint">REGISTRO UMATA 2027 · PWA offline-first. Guarda en este dispositivo (IndexedDB) y sube a Google Sheets (<code>REGISTRO_CAMPO</code>) y Google Drive (carpeta de evidencias) usando tu Web App de Apps Script.</div>
     </div>
@@ -356,8 +373,7 @@ async function entrar(){
     var r = await apiGet({action:'acceso', email: email, codigo: codigo});
     if (!r || !r.ok) throw new Error((r && r.error) || 'No se pudo verificar el acceso');
     guardarUser({email: email, codigo: codigo, nombre: r.nombre, rol: r.rol});
-    ocultarLogin(); actualizarAdmin();
-    $('loginCodigo').value = '';
+    ocultarLogin(); actualizarAdmin();    $('loginCodigo').value = '';
     banner('ok', '👋 Bienvenido(a) <b>' + esc(r.nombre || email) + '</b>' + (r.rol === 'ADMIN' ? ' (administrador)' : '') + '.');
     if (CFG.api && navigator.onLine) {
       try {
@@ -431,6 +447,26 @@ $('btnLogin').addEventListener('click', entrar);
 $('loginCodigo').addEventListener('keydown', function(e){ if (e.key === 'Enter') entrar(); });
 $('btnSolicitar').addEventListener('click', solicitar);
 $('btnInvitar').addEventListener('click', invitar);
+function renderCuenta(){
+  $('miCuenta').innerHTML = USER
+    ? '<b>' + esc(USER.email) + '</b> · ' + esc(USER.nombre || '') + ' · ' + esc(USER.rol) + '<br><span class="hint">La sesión queda guardada en este dispositivo: al cerrar la app no tienes que volver a entrar.</span>'
+    : '';
+}
+$('btnCambiarCodigo').addEventListener('click', async function(){
+  var c1 = ($('nuevoCodigo').value || '').trim().toUpperCase();
+  var c2 = ($('nuevoCodigo2').value || '').trim().toUpperCase();
+  if (c1 !== c2) { $('cuentaMsg').textContent = 'Los códigos no coinciden.'; return; }
+  if (!/^[A-Z0-9]{4,12}$/.test(c1)) { $('cuentaMsg').textContent = 'Usa entre 4 y 12 letras o números.'; return; }
+  $('cuentaMsg').textContent = 'Cambiando…';
+  var r = await apiGet({action:'cambiarCodigo', codigoNuevo: c1}).catch(function(e){ return {ok:false, error:e.message}; });
+  if (!r || !r.ok) { $('cuentaMsg').textContent = (r && r.error) || 'No se pudo cambiar el código'; return; }
+  USER.codigo = c1; guardarUser(USER);
+  $('nuevoCodigo').value = ''; $('nuevoCodigo2').value = '';
+  $('cuentaMsg').textContent = '✅ Código cambiado. Úsalo la próxima vez que entres.';
+});
+$('btnSalir').addEventListener('click', function(){
+  if (confirm('¿Cerrar sesión en este dispositivo?')) { cerrarSesion(); cambiarTab('form'); }
+});
 $('adminUsers').addEventListener('click', async function(e){
   var b = e.target.closest('[data-quitar]');
   if (!b) return;
@@ -969,7 +1005,7 @@ function cambiarTab(t){
   $('barForm').style.display = t === 'form' ? 'flex' : 'none';
   if (t === 'list') cargarLista();
   if (t === 'admin') cargarAdmin();
-  if (t === 'cfg'){ $('cfgApi').value = CFG.api || ''; $('cfgPin').value = CFG.pin || ''; actualizarUI(); }
+  if (t === 'cfg'){ $('cfgApi').value = CFG.api || ''; $('cfgPin').value = CFG.pin || ''; actualizarUI(); renderCuenta(); }
 }
 
 /* ================== Red ================== */
