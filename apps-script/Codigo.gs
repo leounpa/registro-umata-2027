@@ -1,5 +1,5 @@
 /**********************************************************************
- * REGISTRO UMATA 2027 · Backend API (Google Apps Script) v2.0
+ * REGISTRO UMATA · Backend API (Google Apps Script) v2.1
  * Base de datos: Google Sheet (pestaña REGISTRO_CAMPO)
  * Evidencias:    Google Drive (carpeta UMATA_2027_BASE_Y_EVIDENCIAS)
  *
@@ -341,8 +341,8 @@ function ensureOwner_(sh) {
   const codigo = codigoAleatorio_();
   sh.appendRow([OWNER_EMAIL, 'Administrador', 'ADMIN', codigo, 'ACTIVO', new Date()]);
   try {
-    MailApp.sendEmail(OWNER_EMAIL, 'REGISTRO UMATA 2027 · tu código de administrador',
-      'Hola,\n\nTu código de acceso como administrador de REGISTRO UMATA 2027 es: ' + codigo +
+    MailApp.sendEmail(OWNER_EMAIL, 'REGISTRO UMATA · tu código de administrador',
+      'Hola,\n\nTu código de acceso como administrador de REGISTRO UMATA es: ' + codigo +
       '\n\nPuedes verlo o cambiarlo en la pestaña ' + USERS_TABLE + ' del Google Sheet.');
   } catch (e) { /* si falla el correo, el código queda en el Sheet */ }
 }
@@ -365,9 +365,9 @@ function apiSolicitar_(email, nombre, telefono, corregimiento) {
   email = String(email == null ? '' : email).trim().toLowerCase();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, error: 'Correo inválido' };
   const destino = OWNER_EMAIL;
-  const asunto = 'Solicitud de acceso · REGISTRO UMATA 2027';
+  const asunto = 'Solicitud de acceso · REGISTRO UMATA';
   const cuerpo = [
-    'Solicitud de acceso a la aplicación REGISTRO UMATA 2027:',
+    'Solicitud de acceso a la aplicación REGISTRO UMATA:',
     '',
     'Correo: ' + email,
     'Nombre: ' + limpiar_(nombre || ''),
@@ -422,9 +422,9 @@ function apiUsuarioAgregar_(email, nombre, rol, sesion) {
   try {
     MailApp.sendEmail({
       to: email,
-      subject: 'Invitación a REGISTRO UMATA 2027',
+      subject: 'Invitación a REGISTRO UMATA',
       htmlBody: '<div style="font-family:Arial,sans-serif;font-size:14px">' +
-        '<h2 style="color:#124b8c">REGISTRO UMATA 2027</h2>' +
+        '<h2 style="color:#14532d">REGISTRO UMATA</h2>' +
         '<p>Hola' + (nombre ? ' <b>' + nombre + '</b>' : '') + ', te invitaron a usar la aplicación de registro en campo de la UMATA.</p>' +
         '<p><b>Enlace:</b> <a href="' + url + '">' + url + '</a></p>' +
         '<p><b>Tu correo:</b> ' + email + '<br><b>Tu código de acceso:</b> <span style="font-size:20px;letter-spacing:3px;font-weight:bold">' + codigo + '</span></p>' +

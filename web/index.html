@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -6,117 +6,133 @@
 <meta name="theme-color" content="#124b8c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="UMATA 2027">
-<title>REGISTRO UMATA 2027</title>
+<title>REGISTRO UMATA</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>
-  :root{
-    --azul:#124b8c; --azul2:#1e6bc4; --verde:#1f7a45; --verde2:#2a9d5b;
-    --gris:#5b6b7c; --fondo:#f1f4f8; --card:#ffffff; --borde:#dbe3ec; --texto:#172432;
-    --rojo:#c0392b; --amarillo:#b7791f; --radio:14px;
-  }
-  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0}
-  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--fondo);color:var(--texto);font-size:15px;line-height:1.4}
-  header.app{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,var(--azul),var(--azul2));color:#fff;padding:12px 14px 10px;box-shadow:0 2px 10px rgba(0,0,0,.15)}
-  .hdrow{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:860px;margin:0 auto}
-  header.app h1{margin:0;font-size:17px;letter-spacing:.3px}
-  header.app .sub{font-size:11px;opacity:.85;margin-top:1px}
-  .chip{font-size:11px;font-weight:700;border-radius:999px;padding:5px 10px;background:rgba(255,255,255,.18);white-space:nowrap;border:1px solid rgba(255,255,255,.25)}
-  .chip.ok{background:#d9f2e3;color:#145c37;border-color:#b9e2c9}
-  .chip.warn{background:#fdf0d5;color:#7a5200;border-color:#f0d38f}
-  .chip.err{background:#fadbd8;color:#8e2b20;border-color:#f0b4ab}
-  .chip.info{background:rgba(255,255,255,.2);color:#fff}
-  .net{display:none;background:#fff3cd;color:#7a5b00;text-align:center;font-size:12px;padding:7px 12px}
-  .net.show{display:block}
-  .tabs{display:flex;gap:6px;padding:10px 12px 0;max-width:860px;margin:0 auto}
-  .tab{flex:1;border:0;background:#e3eaf3;color:var(--gris);padding:11px 6px;border-radius:12px 12px 0 0;font-weight:600;font-size:13px;cursor:pointer}
-  .tab.on{background:var(--card);color:var(--azul);box-shadow:0 -1px 0 var(--borde) inset}
-  main{max-width:860px;margin:0 auto;padding:0 12px 100px}
-  .view{display:none;padding-top:12px}
-  .view.on{display:block}
-  .card{background:var(--card);border:1px solid var(--borde);border-radius:var(--radio);padding:14px;margin:0 0 12px;box-shadow:0 1px 2px rgba(20,40,70,.04)}
-  .card h2{font-size:13px;margin:0 0 12px;color:var(--azul);text-transform:uppercase;letter-spacing:.5px}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
-  .field{display:flex;flex-direction:column;gap:4px;min-width:0}
-  .field.full{grid-column:1/-1}
-  label{font-size:12px;font-weight:600;color:var(--gris)}
-  .req{color:var(--rojo)}
-  input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--borde);border-radius:10px;font-size:15px;background:#fff;color:var(--texto);outline:none}
-  input:focus,select:focus,textarea:focus{border-color:var(--azul2);box-shadow:0 0 0 3px rgba(30,107,196,.14)}
-  textarea{min-height:84px;resize:vertical}
-  .hint{font-size:11px;color:var(--gris)}
-  .btn{border:0;border-radius:12px;padding:13px 16px;font-size:15px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
-  .btn:disabled{opacity:.55;cursor:not-allowed}
-  .btn.primary{background:var(--verde);color:#fff;width:100%}
-  .btn.blue{background:var(--azul2);color:#fff}
-  .btn.light{background:#e8eef6;color:var(--azul)}
-  .btn.small{padding:8px 12px;font-size:13px;border-radius:10px}
-  .btn.ghost{background:transparent;color:var(--azul2);border:1px solid var(--borde)}
-  .btn.danger{background:#fdecea;color:var(--rojo)}
-  .bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--borde);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center}
-  .bar .inner{width:100%;max-width:860px;display:flex;gap:10px}
-  .bar .btn{flex:1}
-  .gps-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-  .pill{font-size:12px;background:#eef4fb;color:var(--azul);border-radius:999px;padding:5px 10px;font-weight:600}
-  .pill.ok{background:#e8f6ee;color:var(--verde)}
-  .pill.warn{background:#fdf3e1;color:var(--amarillo)}
-  .fotos{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-  .thumb{position:relative;width:86px;height:86px;border-radius:10px;overflow:hidden;border:1px solid var(--borde);background:#000}
-  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
-  .thumb button{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:13px;line-height:22px;padding:0;cursor:pointer}
-  .banner{border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:14px;display:none}
-  .banner.show{display:block}
-  .banner.ok{background:#e8f6ee;border:1px solid #b9e2c9;color:#175c37}
-  .banner.err{background:#fdecea;border:1px solid #f5c2bb;color:#8e2b20}
-  .banner.info{background:#eaf2fb;border:1px solid #c3d9f2;color:#12467f}
-  .banner.warn{background:#fdf3e1;border:1px solid #f0d38f;color:#7a5200}
-  .banner a{color:inherit;font-weight:700}
-  .rec{border:1px solid var(--borde);border-radius:12px;padding:11px 12px;margin-bottom:9px;background:#fff}
-  .rec.pend{border-color:#f0d38f;background:#fffdf5}
-  .rec .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
-  .rec b{font-size:14px}
-  .rec .meta{font-size:12px;color:var(--gris);margin-top:2px}
-  .rec .id{font-size:11px;color:var(--azul2);font-weight:700;white-space:nowrap;text-align:right}
-  .rec details{margin-top:8px}
-  .rec summary{cursor:pointer;font-size:12px;color:var(--azul2);font-weight:600}
-  .kv{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin-top:8px;font-size:12px}
-  .kv span{color:var(--gris)}
-  .kv b{font-weight:600;word-break:break-word}
-  .empty{text-align:center;color:var(--gris);padding:30px 10px;font-size:14px}
-  .spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;display:inline-block}
-  @keyframes spin{to{transform:rotate(360deg)}}
-  .badge{display:inline-block;font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;background:#fdf0d5;color:#7a5200;margin-left:6px;vertical-align:middle}
-  .badge.ok{background:#e8f6ee;color:#175c37}
-  .overlay{position:fixed;inset:0;background:rgba(10,28,52,.62);z-index:100;display:flex;align-items:flex-start;justify-content:center;padding:30px 12px;overflow:auto}
-  .overlay.oculto{display:none}
-  .login-card{max-width:430px;width:100%;margin-top:20px}
-  .login-card h2{font-size:15px}
-  .login-card .field{margin-bottom:10px}
-  .user-row{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--borde);border-radius:10px;padding:9px 11px;margin-bottom:8px;font-size:13px;background:#fff}
-  .user-row .datos{min-width:0}
-  .user-row b{display:block;font-size:13px;word-break:break-all}
-  .user-row .rol{font-size:11px;color:var(--gris);display:block}
-  .user-row .cod{font-family:monospace;font-size:12px;letter-spacing:2px;color:var(--azul2);font-weight:700}
-  .user-row.inactivo{opacity:.55}
-  .user-actions{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
-  .mini-select{width:auto;padding:6px 8px;font-size:12px;border-radius:8px}
-  @media (max-width:560px){ .grid{grid-template-columns:1fr} .hdrow{flex-wrap:wrap} }
+:root{
+  --azul:#1b4f8a; --azul2:#1d6fd1; --verde:#1f7a45; --verde2:#3fae4a; --verdeOsc:#14532d;
+  --gris:#5b6b7c; --fondo:#f3f7f4; --card:#ffffff; --borde:#dfe8e2; --texto:#122117;
+  --rojo:#c0392b; --amarillo:#9a6b12; --radio:16px;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:radial-gradient(900px 420px at 50% -160px,#e2f0e6 0,rgba(226,240,230,0) 70%),var(--fondo);color:var(--texto);font-size:15px;line-height:1.45}
+header.app{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);color:var(--texto);padding:10px 14px;border-bottom:1px solid var(--borde);box-shadow:0 2px 12px rgba(20,60,35,.06)}
+.hdrow{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:860px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brandLogo{width:40px;height:40px;object-fit:contain;background:#fff;border-radius:10px;border:1px solid var(--borde);padding:3px}
+header.app h1{margin:0;font-size:17px;letter-spacing:.4px;color:var(--verdeOsc)}
+header.app .sub{font-size:11px;color:var(--gris);margin-top:1px}
+.hdActions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.chip{font-size:11px;font-weight:700;border-radius:999px;padding:5px 10px;background:var(--verde-suave,#e8f5ec);color:var(--verdeOsc);white-space:nowrap;border:1px solid #cfe6d6}
+.chip.ok{background:#d9f2e3;color:#145c37;border-color:#b9e2c9}
+.chip.warn{background:#fdf0d5;color:#7a5200;border-color:#f0d38f}
+.chip.err{background:#fadbd8;color:#8e2b20;border-color:#f0b4ab}
+.chip.info{background:#eaf2fb;color:#12467f;border-color:#c3d9f2}
+.btn-chip{cursor:pointer;font-family:inherit}
+.net{display:none;background:#fff3cd;color:#7a5b00;text-align:center;font-size:12px;padding:7px 12px}
+.net.show{display:block}
+.tabs{display:flex;gap:6px;padding:12px 12px 0;max-width:860px;margin:0 auto}
+.tab{flex:1;border:0;background:transparent;color:var(--gris);padding:11px 6px;border-radius:12px 12px 0 0;font-weight:700;font-size:13px;cursor:pointer;transition:background .15s,color .15s}
+.tab.on{background:var(--card);color:var(--verdeOsc);box-shadow:0 -3px 0 var(--verde2) inset, 0 -1px 0 var(--borde) inset}
+main{max-width:860px;margin:0 auto;padding:0 12px 100px}
+.view{display:none;padding-top:12px}
+.view.on{display:block;animation:fadeIn .18s ease}
+@keyframes fadeIn{from{opacity:.4;transform:translateY(3px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--borde);border-radius:var(--radio);padding:16px;margin:0 0 12px;box-shadow:0 6px 18px rgba(20,60,35,.05)}
+.card h2{font-size:12px;margin:0 0 12px;color:var(--verdeOsc);text-transform:uppercase;letter-spacing:.8px;display:flex;align-items:center;gap:8px}
+.card h2::before{content:"";width:4px;height:14px;border-radius:4px;background:linear-gradient(180deg,var(--verde2),var(--azul2))}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field.full{grid-column:1/-1}
+label{font-size:12px;font-weight:700;color:var(--gris)}
+.req{color:var(--rojo)}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--borde);border-radius:12px;font-size:15px;background:#fbfdfc;color:var(--texto);outline:none;transition:border-color .15s, box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--verde2);box-shadow:0 0 0 3px rgba(63,174,74,.15);background:#fff}
+input:disabled{background:#eef2ef;color:var(--gris)}
+textarea{min-height:84px;resize:vertical}
+.hint{font-size:11px;color:var(--gris)}
+.btn{border:0;border-radius:12px;padding:13px 16px;font-size:15px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .08s ease, box-shadow .15s}
+.btn:active{transform:scale(.99)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.primary{background:linear-gradient(135deg,#2f8f4e,var(--verdeOsc));color:#fff;width:100%;box-shadow:0 8px 18px rgba(20,83,45,.25)}
+.btn.blue{background:linear-gradient(135deg,#2a7fdc,#164a86);color:#fff;box-shadow:0 6px 14px rgba(29,111,209,.2)}
+.btn.light{background:#e8f0ea;color:var(--verdeOsc)}
+.btn.small{padding:8px 12px;font-size:13px;border-radius:10px}
+.btn.ghost{background:transparent;color:var(--verdeOsc);border:1px solid var(--borde)}
+.btn.danger{background:#fdecea;color:var(--rojo)}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-top:1px solid var(--borde);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center}
+.bar .inner{width:100%;max-width:860px;display:flex;gap:10px}
+.bar .btn{flex:1}
+.gps-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{font-size:12px;background:#eef4fb;color:var(--azul);border-radius:999px;padding:5px 10px;font-weight:700}
+.pill.ok{background:#e8f6ee;color:var(--verde)}
+.pill.warn{background:#fdf3e1;color:var(--amarillo)}
+.fotos{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.thumb{position:relative;width:86px;height:86px;border-radius:12px;overflow:hidden;border:1px solid var(--borde);background:#000;box-shadow:0 4px 10px rgba(0,0,0,.08)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb button{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:13px;line-height:22px;padding:0;cursor:pointer}
+.banner{border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:14px;display:none}
+.banner.show{display:block}
+.banner.ok{background:#e8f6ee;border:1px solid #b9e2c9;color:#175c37}
+.banner.err{background:#fdecea;border:1px solid #f5c2bb;color:#8e2b20}
+.banner.info{background:#eaf2fb;border:1px solid #c3d9f2;color:#12467f}
+.banner.warn{background:#fdf3e1;border:1px solid #f0d38f;color:#7a5200}
+.banner a{color:inherit;font-weight:700}
+.rec{border:1px solid var(--borde);border-radius:14px;padding:12px 13px;margin-bottom:10px;background:#fff;box-shadow:0 3px 10px rgba(20,60,35,.04);border-left:4px solid var(--verde2)}
+.rec.pend{border-left-color:#e0a92e;background:#fffdf5}
+.rec .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.rec b{font-size:14px}
+.rec .meta{font-size:12px;color:var(--gris);margin-top:2px}
+.rec .id{font-size:11px;color:var(--azul2);font-weight:800;white-space:nowrap;text-align:right}
+.rec details{margin-top:8px}
+.rec summary{cursor:pointer;font-size:12px;color:var(--azul2);font-weight:700}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin-top:8px;font-size:12px}
+.kv span{color:var(--gris)}
+.kv b{font-weight:600;word-break:break-word}
+.empty{text-align:center;color:var(--gris);padding:30px 10px;font-size:14px}
+.spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.badge{display:inline-block;font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;background:#fdf0d5;color:#7a5200;margin-left:6px;vertical-align:middle}
+.badge.ok{background:#e8f6ee;color:#175c37}
+.overlay{position:fixed;inset:0;background:rgba(9,32,20,.6);backdrop-filter:blur(3px);z-index:100;display:flex;align-items:flex-start;justify-content:center;padding:30px 12px;overflow:auto}
+.overlay.oculto{display:none}
+.login-card{max-width:430px;width:100%;margin-top:20px;text-align:left}
+.loginLogo{display:block;width:110px;max-height:150px;object-fit:contain;margin:0 auto 6px}
+.login-card h2{font-size:15px;justify-content:flex-start}
+.login-card h2::before{display:none}
+.login-card .field{margin-bottom:10px}
+.user-row{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--borde);border-radius:12px;padding:9px 11px;margin-bottom:8px;font-size:13px;background:#fff}
+.user-row .datos{min-width:0}
+.user-row b{display:block;font-size:13px;word-break:break-all}
+.user-row .rol{font-size:11px;color:var(--gris);display:block}
+.user-row .cod{font-family:ui-monospace,Consolas,monospace;font-size:12px;letter-spacing:2px;color:var(--azul2);font-weight:700}
+.user-row.inactivo{opacity:.55}
+.user-actions{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.mini-select{width:auto;padding:6px 8px;font-size:12px;border-radius:8px}
+@media (max-width:560px){ .grid{grid-template-columns:1fr} .hdrow{flex-wrap:wrap} }
+
 </style>
 </head>
 <body>
 <header class="app">
   <div class="hdrow">
-    <div>
-      <h1>REGISTRO UMATA 2027</h1>
-      <div class="sub">Registro de campo · funciona sin internet y se sincroniza solo · <span id="appVer">v3</span></div>
+    <div class="brand">
+      <img src="icons/logo.png" alt="UMATA" class="brandLogo">
+      <div>
+        <h1>REGISTRO UMATA</h1>
+        <div class="sub">Registro de campo Â· funciona sin internet Â· <span id="appVer">v3</span></div>
+      </div>
     </div>
-    <span class="chip info" id="syncChip">Iniciando…</span>
-    <button type="button" class="chip info" id="btnLoginTop" style="border:1px solid rgba(255,255,255,.25);cursor:pointer">Iniciar sesión</button>
-    <button type="button" class="chip info" id="btnSalirTop" style="display:none;border:1px solid rgba(255,255,255,.25);cursor:pointer">Salir</button>
+    <div class="hdActions">
+      <span class="chip info" id="syncChip">Iniciandoâ€¦</span>
+      <button type="button" class="chip btn-chip" id="btnLoginTop">Iniciar sesiÃ³n</button>
+      <button type="button" class="chip btn-chip" id="btnSalirTop" style="display:none">Salir</button>
+    </div>
   </div>
 </header>
-<div class="net" id="netBar">📴 Sin conexión. Puedes seguir registrando: los datos y fotos quedan guardados en este dispositivo y se suben solos cuando vuelva internet.</div>
+<div class="net" id="netBar">ðŸ“´ Sin conexiÃ³n. Puedes seguir registrando: los datos y fotos quedan guardados en este dispositivo y se suben solos cuando vuelva internet.</div>
 
 <div class="tabs">
   <button class="tab on" id="tabForm">Registrar</button>
@@ -127,25 +143,26 @@
 
 <div class="overlay oculto" id="loginOverlay">
   <div class="card login-card">
+    <img src="icons/logo.png" alt="UMATA" class="loginLogo">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
-      <h2 style="margin-bottom:12px">Acceso a REGISTRO UMATA 2027</h2>
-      <button type="button" class="btn ghost small" id="btnCerrarLogin" title="Cerrar">✕</button>
+      <h2 style="margin-bottom:12px">Acceso a REGISTRO UMATA</h2>
+      <button type="button" class="btn ghost small" id="btnCerrarLogin" title="Cerrar">âœ•</button>
     </div>
     <div class="field">
-      <label for="loginEmail">Correo electrónico</label>
+      <label for="loginEmail">Correo electrÃ³nico</label>
       <input id="loginEmail" type="email" placeholder="correo@ejemplo.com" autocomplete="username">
     </div>
     <div class="field">
-      <label for="loginCodigo">Código de acceso</label>
+      <label for="loginCodigo">CÃ³digo de acceso</label>
       <input id="loginCodigo" type="text" placeholder="Ej: A3K9MQ" autocomplete="one-time-code" style="text-transform:uppercase;letter-spacing:2px">
     </div>
     <button type="button" class="btn primary" id="btnLogin">Entrar</button>
-    <div class="hint" id="loginMsg" style="margin-top:8px">Ingresa con el correo autorizado y el código que te llegó por correo.</div>
+    <div class="hint" id="loginMsg" style="margin-top:8px">Ingresa con el correo autorizado y el cÃ³digo que te llegÃ³ por correo.</div>
     <details style="margin-top:12px">
-      <summary style="cursor:pointer;font-size:13px;color:var(--azul2);font-weight:600">No tengo acceso: solicitar invitación</summary>
+      <summary style="cursor:pointer;font-size:13px;color:var(--azul2);font-weight:600">No tengo acceso: solicitar invitaciÃ³n</summary>
       <div style="margin-top:8px">
         <input id="solNombre" placeholder="Tu nombre" style="margin-bottom:6px">
-        <input id="solTelefono" placeholder="Teléfono" style="margin-bottom:6px">
+        <input id="solTelefono" placeholder="TelÃ©fono" style="margin-bottom:6px">
         <input id="solCorreg" placeholder="Corregimiento" style="margin-bottom:6px">
         <button type="button" class="btn ghost small" id="btnSolicitar">Enviar solicitud al administrador</button>
       </div>
@@ -160,12 +177,12 @@
   <section id="viewForm" class="view on">
     <div id="formBox"></div>
     <div class="card" id="cardFotos">
-      <h2>Evidencias fotográficas</h2>
+      <h2>Evidencias fotogrÃ¡ficas</h2>
       <input type="file" id="fotoInput" accept="image/*" capture="environment" multiple hidden>
       <input type="file" id="fotoInputMulti" accept="image/*" multiple hidden>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button type="button" class="btn blue" id="btnFoto">📷 Tomar foto</button>
-        <button type="button" class="btn ghost" id="btnFotoMulti">🖼️ Elegir varias fotos</button>
+        <button type="button" class="btn blue" id="btnFoto">ðŸ“· Tomar foto</button>
+        <button type="button" class="btn ghost" id="btnFotoMulti">ðŸ–¼ï¸ Elegir varias fotos</button>
       </div>
       <div class="hint" style="margin-top:8px">Desde "Elegir varias fotos" puedes seleccionar las 3 evidencias de una sola vez. Se comprimen en el celular y quedan en cola; se suben solas a tu carpeta de Drive al guardar (o al volver internet).</div>
       <div class="fotos" id="fotosPrev"></div>
@@ -175,40 +192,40 @@
   <!-- ============ LISTA ============ -->
   <section id="viewList" class="view">
     <div class="card">
-      <input type="search" id="q" placeholder="Buscar por nombre, cédula, ID, corregimiento…">
+      <input type="search" id="q" placeholder="Buscar por nombre, cÃ©dula, ID, corregimientoâ€¦">
       <div style="margin-top:8px;font-size:12px;color:var(--gris)" id="listInfo"></div>
     </div>
-    <div id="listBox"><div class="empty">Cargando registros…</div></div>
+    <div id="listBox"><div class="empty">Cargando registrosâ€¦</div></div>
   </section>
 
   <!-- ============ AJUSTES ============ -->
   <section id="viewCfg" class="view">
     <div class="card">
-      <h2>Conexión con tu Google (Apps Script)</h2>
+      <h2>ConexiÃ³n con tu Google (Apps Script)</h2>
       <div class="field" style="margin-bottom:10px">
-        <label for="cfgApi">URL de la aplicación web (termina en <code>/exec</code>)</label>
-        <input id="cfgApi" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
+        <label for="cfgApi">URL de la aplicaciÃ³n web (termina en <code>/exec</code>)</label>
+        <input id="cfgApi" type="url" placeholder="https://script.google.com/macros/s/â€¦/exec" autocomplete="off">
       </div>
       <div class="field" style="margin-bottom:10px">
         <label for="cfgPin">PIN (solo si lo configuraste en el script)</label>
         <input id="cfgPin" type="text" inputmode="numeric" placeholder="Opcional" autocomplete="off">
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button type="button" class="btn blue small" id="btnCfgGuardar">Guardar conexión</button>
-        <button type="button" class="btn ghost small" id="btnCfgProbar">Probar conexión</button>
+        <button type="button" class="btn blue small" id="btnCfgGuardar">Guardar conexiÃ³n</button>
+        <button type="button" class="btn ghost small" id="btnCfgProbar">Probar conexiÃ³n</button>
       </div>
-      <div class="hint" style="margin-top:8px">La URL sale al implementar <code>Codigo.gs</code> como Aplicación web en script.google.com. Se guarda solo en este dispositivo.</div>
+      <div class="hint" style="margin-top:8px">La URL sale al implementar <code>Codigo.gs</code> como AplicaciÃ³n web en script.google.com. Se guarda solo en este dispositivo.</div>
       <div id="cfgEstado" style="margin-top:8px;font-size:13px"></div>
     </div>
     <div class="card">
-      <h2>Sincronización</h2>
+      <h2>SincronizaciÃ³n</h2>
       <div id="cfgPend" style="font-size:13px;margin-bottom:10px"></div>
-      <button type="button" class="btn primary" id="btnSync">🔄 Sincronizar ahora</button>
-      <div class="hint" style="margin-top:8px">La app intenta sincronizar sola al guardar, al abrir y cada vez que vuelve el internet. También puedes hacerlo aquí.</div>
+      <button type="button" class="btn primary" id="btnSync">ðŸ”„ Sincronizar ahora</button>
+      <div class="hint" style="margin-top:8px">La app intenta sincronizar sola al guardar, al abrir y cada vez que vuelve el internet. TambiÃ©n puedes hacerlo aquÃ­.</div>
     </div>
     <div class="card">
       <h2>Acerca de</h2>
-      <div class="hint">REGISTRO UMATA 2027 · PWA offline-first. Guarda en este dispositivo (IndexedDB) y sube a Google Sheets (<code>REGISTRO_CAMPO</code>) y Google Drive (carpeta de evidencias) usando tu Web App de Apps Script.</div>
+      <div class="hint">REGISTRO UMATA Â· PWA offline-first. Guarda en este dispositivo (IndexedDB) y sube a Google Sheets (<code>REGISTRO_CAMPO</code>) y Google Drive (carpeta de evidencias) usando tu Web App de Apps Script.</div>
     </div>
   </section>
   <!-- ============ ADMIN ============ -->
@@ -217,37 +234,37 @@
       <h2>Mi cuenta</h2>
       <div id="miCuenta" style="font-size:13px;margin-bottom:10px"></div>
       <div class="field" style="margin-bottom:8px">
-        <label for="nuevoCodigo">Nuevo código de acceso</label>
+        <label for="nuevoCodigo">Nuevo cÃ³digo de acceso</label>
         <input id="nuevoCodigo" maxlength="12" placeholder="Ej: M4T7KP" autocomplete="new-password" style="text-transform:uppercase;letter-spacing:2px">
       </div>
       <div class="field" style="margin-bottom:8px">
-        <label for="nuevoCodigo2">Repite el código</label>
-        <input id="nuevoCodigo2" maxlength="12" placeholder="Repite el código" autocomplete="new-password" style="text-transform:uppercase;letter-spacing:2px">
+        <label for="nuevoCodigo2">Repite el cÃ³digo</label>
+        <input id="nuevoCodigo2" maxlength="12" placeholder="Repite el cÃ³digo" autocomplete="new-password" style="text-transform:uppercase;letter-spacing:2px">
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button type="button" class="btn blue small" id="btnCambiarCodigo">Cambiar código</button>
-        <button type="button" class="btn ghost small" id="btnSalir">Cerrar sesión</button>
+        <button type="button" class="btn blue small" id="btnCambiarCodigo">Cambiar cÃ³digo</button>
+        <button type="button" class="btn ghost small" id="btnSalir">Cerrar sesiÃ³n</button>
       </div>
       <div id="cuentaMsg" class="hint" style="margin-top:8px"></div>
     </div>
     <div class="card">
       <h2>Usuarios con acceso</h2>
-      <div id="adminUsers"><div class="empty">Cargando…</div></div>
+      <div id="adminUsers"><div class="empty">Cargandoâ€¦</div></div>
     </div>
     <div class="card">
       <h2>Invitar usuario</h2>
       <div class="grid">
-        <div class="field full"><label for="admEmail">Correo electrónico</label><input id="admEmail" type="email" placeholder="correo@ejemplo.com"></div>
+        <div class="field full"><label for="admEmail">Correo electrÃ³nico</label><input id="admEmail" type="email" placeholder="correo@ejemplo.com"></div>
         <div class="field full"><label for="admNombre">Nombre</label><input id="admNombre" placeholder="Nombre de la persona"></div>
         <div class="field"><label for="admRol">Rol</label><select id="admRol"><option value="USUARIO">Usuario</option><option value="ADMIN">Administrador</option></select></div>
       </div>
-      <button type="button" class="btn blue" id="btnInvitar" style="margin-top:10px">✉️ Invitar y enviar correo</button>
+      <button type="button" class="btn blue" id="btnInvitar" style="margin-top:10px">âœ‰ï¸ Invitar y enviar correo</button>
       <div id="admMsg" class="hint" style="margin-top:8px"></div>
     </div>
     <div class="card">
       <h2>Invitar administrador</h2>
       <div class="field" style="margin-bottom:8px"><label for="admEmailAdmin">Correo del administrador</label><input id="admEmailAdmin" type="email" placeholder="correo@ejemplo.com"></div>
-      <button type="button" class="btn blue" id="btnInvitarAdmin">✉️ Invitar como administrador</button>
+      <button type="button" class="btn blue" id="btnInvitarAdmin">âœ‰ï¸ Invitar como administrador</button>
       <div id="admMsgAdmin" class="hint" style="margin-top:8px"></div>
     </div>
   </section>
@@ -260,8 +277,8 @@
 
 <script>
 /* ================================================================
- * CONFIGURACIÓN INICIAL (opcional): si editas este archivo antes de
- * publicarlo, puedes dejar la URL de tu Apps Script aquí.
+ * CONFIGURACIÃ“N INICIAL (opcional): si editas este archivo antes de
+ * publicarlo, puedes dejar la URL de tu Apps Script aquÃ­.
  * ================================================================ */
 var CONFIG_URL_DEFECTO = 'https://script.google.com/macros/s/AKfycbwPuSDlecXWx2_2Zph678pUmD-nTDnV9ZQkFXT0QhDTQ9QBmmywPcY1KSm0MYFns5Ba3Q/exec';
 var CONFIG_PIN_DEFECTO = '';
@@ -271,31 +288,31 @@ var CAMPOS = [
   {sec:'Datos del productor'},
   {k:'CORREGIMIENTO', l:'Corregimiento', t:'select', req:true, src:'corregimientos'},
   {k:'NOMBRE_COMPLETO', l:'Nombre completo', t:'text', req:true, ph:'Nombres y apellidos'},
-  {k:'IDENTIFICACION_CC', l:'Identificación (C.C.)', t:'tel', req:true, ph:'Número de cédula'},
-  {k:'EDAD', l:'Edad', t:'number', ph:'Años'},
-  {k:'GENERO', l:'Género', t:'select', opts:['','F','M']},
-  {k:'TELEFONO', l:'Teléfono', t:'tel', ph:'Celular / fijo'},
-  {k:'CORREO_ELECTRONICO', l:'Correo electrónico', t:'email', ph:'correo@ejemplo.com'},
-  {k:'AFRO', l:'¿Se reconoce afro?', t:'select', opts:['','SI','NO']},
-  {k:'PERTENECE_ASOCIACION', l:'¿Pertenece a asociación?', t:'select', opts:['','SI','NO']},
-  {k:'NOMBRE_ASOCIACION', l:'Nombre de la asociación', t:'text'},
+  {k:'IDENTIFICACION_CC', l:'IdentificaciÃ³n (C.C.)', t:'tel', req:true, ph:'NÃºmero de cÃ©dula'},
+  {k:'EDAD', l:'Edad', t:'number', ph:'AÃ±os'},
+  {k:'GENERO', l:'GÃ©nero', t:'select', opts:['','F','M']},
+  {k:'TELEFONO', l:'TelÃ©fono', t:'tel', ph:'Celular / fijo'},
+  {k:'CORREO_ELECTRONICO', l:'Correo electrÃ³nico', t:'email', ph:'correo@ejemplo.com'},
+  {k:'AFRO', l:'Â¿Se reconoce afro?', t:'select', opts:['','SI','NO']},
+  {k:'PERTENECE_ASOCIACION', l:'Â¿Pertenece a asociaciÃ³n?', t:'select', opts:['','SI','NO']},
+  {k:'NOMBRE_ASOCIACION', l:'Nombre de la asociaciÃ³n', t:'text'},
   {k:'CONSEJO_COMUNITARIO_AFRO', l:'Consejo comunitario afro', t:'text'},
-  {k:'TRANSFORMACION_ALIMENTOS', l:'¿Transforma alimentos?', t:'select', opts:['','SI','NO']},
+  {k:'TRANSFORMACION_ALIMENTOS', l:'Â¿Transforma alimentos?', t:'select', opts:['','SI','NO']},
 
-  {sec:'Finca y producción'},
+  {sec:'Finca y producciÃ³n'},
   {k:'VEREDA_SECTOR', l:'Vereda / sector', t:'text'},
   {k:'NOMBRE_FINCA_PREDIO', l:'Nombre de la finca / predio', t:'text'},
-  {k:'AREA_PREDIO', l:'Área del predio', t:'number'},
-  {k:'UNIDAD_AREA', l:'Unidad de área', t:'select', opts:['','Hectáreas','Metros cuadrados','Fanegadas','Plazas']},
-  {k:'TIPO_CULTIVO', l:'Tipo de cultivo', t:'text', list:'cultivos', ph:'Ej: Café, plátano, frutas'},
-  {k:'TIEMPO_CULTIVO', l:'Tiempo del cultivo', t:'text', ph:'Ej: 3 años'},
-  {k:'__GPS', l:'Ubicación GPS', t:'gps', full:true},
+  {k:'AREA_PREDIO', l:'Ãrea del predio', t:'number'},
+  {k:'UNIDAD_AREA', l:'Unidad de Ã¡rea', t:'select', opts:['','HectÃ¡reas','Metros cuadrados','Fanegadas','Plazas']},
+  {k:'TIPO_CULTIVO', l:'Tipo de cultivo', t:'text', list:'cultivos', ph:'Ej: CafÃ©, plÃ¡tano, frutas'},
+  {k:'TIEMPO_CULTIVO', l:'Tiempo del cultivo', t:'text', ph:'Ej: 3 aÃ±os'},
+  {k:'__GPS', l:'UbicaciÃ³n GPS', t:'gps', full:true},
 
-  {sec:'Visita técnica'},
+  {sec:'Visita tÃ©cnica'},
   {k:'FECHA_VERIFICACION', l:'Fecha y hora de visita', t:'datetime'},
   {k:'PUNTAJE', l:'Puntaje', t:'number'},
   {k:'PERSONAL_RESPONSABLE', l:'Personal responsable', t:'text', list:'personal'},
-  {k:'N_ACTA_VISITA', l:'N.º acta de visita', t:'text'},
+  {k:'N_ACTA_VISITA', l:'N.Âº acta de visita', t:'text'},
   {k:'OBSERVACIONES', l:'Observaciones', t:'textarea', full:true}
 ];
 
@@ -303,11 +320,11 @@ var CORREG_DEFECTO = ['SALADITO','LA_BUITRERA','VILLACARMELO','EL_HORMIGUERO','G
 
 /* ================== Estado global ================== */
 var CFG = {api:'', pin:''};
-var USER = null;         // {email, codigo, nombre, rol} del usuario que entró
+var USER = null;         // {email, codigo, nombre, rol} del usuario que entrÃ³
 var BOOT = {corregimientos:CORREG_DEFECTO.slice(), personal:[], cultivos:[], hoy:''};
 var FOTOS = [];          // fotos del formulario actual
-var EDIT_ID = null;      // ID del registro que se está editando (null = nuevo)
-var LISTA_ACTUAL = [];    // últimos registros cargados en la lista
+var EDIT_ID = null;      // ID del registro que se estÃ¡ editando (null = nuevo)
+var LISTA_ACTUAL = [];    // Ãºltimos registros cargados en la lista
 var GUARDANDO = false;
 var sincronizando = false;
 var formTouched = false;
@@ -348,7 +365,7 @@ function tx(store, mode, fn){
       var t = db.transaction(store, mode), os = t.objectStore(store), req = fn(os);
       t.oncomplete = function(){ resolve(req ? req.result : undefined); };
       t.onerror = function(){ reject(t.error); };
-      t.onabort = function(){ reject(t.error || new Error('Transacción cancelada')); };
+      t.onabort = function(){ reject(t.error || new Error('TransacciÃ³n cancelada')); };
     });
   });
 }
@@ -357,7 +374,7 @@ function dbGet(store, key){ return tx(store, 'readonly', function(os){ return os
 function dbPut(store, val){ return tx(store, 'readwrite', function(os){ return os.put(val); }); }
 function dbDel(store, key){ return tx(store, 'readwrite', function(os){ return os.delete(key); }); }
 
-/* ================== Persistencia de configuración ================== */
+/* ================== Persistencia de configuraciÃ³n ================== */
 function cargarCfg(){
   try {
     var c = JSON.parse(localStorage.getItem('umata_cfg') || '{}');
@@ -374,7 +391,7 @@ function cargarUser(){ try { USER = JSON.parse(localStorage.getItem('umata_user'
 function guardarUser(u){ USER = u; try { localStorage.setItem('umata_user', u ? JSON.stringify(u) : ''); } catch(e){} }
 function mostrarLogin(msg){
   $('loginOverlay').classList.remove('oculto');
-  $('loginMsg').textContent = msg || 'Ingresa con el correo autorizado y el código que te llegó por correo.';
+  $('loginMsg').textContent = msg || 'Ingresa con el correo autorizado y el cÃ³digo que te llegÃ³ por correo.';
   if (USER && USER.email) $('loginEmail').value = USER.email;
   setTimeout(function(){ try { (USER ? $('loginCodigo') : $('loginEmail')).focus(); } catch(e){} }, 100);
 }
@@ -390,15 +407,15 @@ function cerrarSesion(msg){
 async function entrar(){
   var email = ($('loginEmail').value || '').trim().toLowerCase();
   var codigo = ($('loginCodigo').value || '').trim();
-  if (!email || !codigo) { $('loginMsg').textContent = 'Escribe tu correo y tu código de acceso.'; return; }
-  var b = $('btnLogin'); b.disabled = true; b.innerHTML = '<span class="spinner"></span> Verificando…';
+  if (!email || !codigo) { $('loginMsg').textContent = 'Escribe tu correo y tu cÃ³digo de acceso.'; return; }
+  var b = $('btnLogin'); b.disabled = true; b.innerHTML = '<span class="spinner"></span> Verificandoâ€¦';
   try {
     var r = await apiGet({action:'acceso', email: email, codigo: codigo});
     if (!r || !r.ok) throw new Error((r && r.error) || 'No se pudo verificar el acceso');
     guardarUser({email: email, codigo: codigo, nombre: r.nombre, rol: r.rol});
     ocultarLogin(); actualizarAdmin();
     if ($('viewList').classList.contains('on')) cargarLista();    $('loginCodigo').value = '';
-    banner('ok', '👋 Bienvenido(a) <b>' + esc(r.nombre || email) + '</b>' + (r.rol === 'ADMIN' ? ' (administrador)' : '') + '.');
+    banner('ok', 'ðŸ‘‹ Bienvenido(a) <b>' + esc(r.nombre || email) + '</b>' + (r.rol === 'ADMIN' ? ' (administrador)' : '') + '.');
     if (CFG.api && navigator.onLine) {
       try {
         var bo = await apiGet({action:'bootstrap'});
@@ -416,11 +433,11 @@ async function entrar(){
 }
 async function solicitar(){
   var email = ($('loginEmail').value || '').trim().toLowerCase();
-  if (!email) { $('loginMsg').textContent = 'Escribe primero tu correo electrónico.'; return; }
+  if (!email) { $('loginMsg').textContent = 'Escribe primero tu correo electrÃ³nico.'; return; }
   var b = $('btnSolicitar'); b.disabled = true;
   try {
     var r = await apiGet({action:'solicitar', email: email, nombre: $('solNombre').value, telefono: $('solTelefono').value, corregimiento: $('solCorreg').value});
-    $('loginMsg').textContent = (r && r.ok) ? '✅ Solicitud enviada al administrador. Cuando te autorice te llegará la invitación por correo.' : ((r && r.error) || 'No se pudo enviar la solicitud');
+    $('loginMsg').textContent = (r && r.ok) ? 'âœ… Solicitud enviada al administrador. Cuando te autorice te llegarÃ¡ la invitaciÃ³n por correo.' : ((r && r.error) || 'No se pudo enviar la solicitud');
   } catch(e){ $('loginMsg').textContent = e.message || String(e); }
   finally { b.disabled = false; }
 }
@@ -436,7 +453,7 @@ function actualizarAdmin(){
 }
 async function cargarAdmin(){
   if (!USER || USER.rol !== 'ADMIN') return;
-  $('adminUsers').innerHTML = '<div class="empty">Cargando…</div>';
+  $('adminUsers').innerHTML = '<div class="empty">Cargandoâ€¦</div>';
   try {
     var r = await apiGet({action:'usuarios'});
     if (!r || !r.ok) throw new Error((r && r.error) || 'Error');
@@ -445,17 +462,17 @@ async function cargarAdmin(){
       var esDueno = String(u.EMAIL).toLowerCase() === 'leounpa@gmail.com';
       var activo = String(u.ESTADO).toUpperCase() === 'ACTIVO';
       var esAdmin = String(u.ROL).toUpperCase() === 'ADMIN';
-      var controles = esDueno ? '<span class="pill ok">Dueño</span>' :
+      var controles = esDueno ? '<span class="pill ok">DueÃ±o</span>' :
         '<div class="user-actions">' +
           '<select class="mini-select" data-rol-user="' + esc(u.EMAIL) + '">' +
             '<option value="USUARIO"' + (esAdmin ? '' : ' selected') + '>Usuario</option>' +
             '<option value="ADMIN"' + (esAdmin ? ' selected' : '') + '>Administrador</option>' +
           '</select>' +
           '<button type="button" class="btn small ' + (activo ? 'danger' : 'blue') + '" data-estado-user="' + esc(u.EMAIL) + '" data-estado="' + (activo ? 'INACTIVO' : 'ACTIVO') + '">' + (activo ? 'Desactivar' : 'Activar') + '</button>' +
-          '<button type="button" class="btn danger small" data-borrar-user="' + esc(u.EMAIL) + '">🗑️ Eliminar</button>' +
+          '<button type="button" class="btn danger small" data-borrar-user="' + esc(u.EMAIL) + '">ðŸ—‘ï¸ Eliminar</button>' +
         '</div>';
       return '<div class="user-row' + (activo ? '' : ' inactivo') + '"><div class="datos"><b>' + esc(u.EMAIL) + '</b>' +
-        '<span class="rol">' + esc(u.NOMBRE || '') + ' · ' + esc(u.ROL) + ' · ' + esc(activo ? 'ACTIVO' : u.ESTADO) + '</span>' +
+        '<span class="rol">' + esc(u.NOMBRE || '') + ' Â· ' + esc(u.ROL) + ' Â· ' + esc(activo ? 'ACTIVO' : u.ESTADO) + '</span>' +
         '<span class="cod">' + esc(u.CODIGO) + '</span></div>' + controles + '</div>';
     }).join('') || '<div class="empty">Sin usuarios.</div>';
   } catch(e){
@@ -466,13 +483,13 @@ async function invitarUsuario(email, nombre, rol, msgId, btnId){
   email = (email || '').trim().toLowerCase();
   if (!email) { $(msgId).textContent = 'Escribe el correo a invitar.'; return; }
   var b = $(btnId); b.disabled = true;
-  $(msgId).textContent = 'Enviando invitación…';
+  $(msgId).textContent = 'Enviando invitaciÃ³nâ€¦';
   try {
     var r = await apiGet({action:'usuarioAgregar', nuevoEmail: email, nombre: nombre, rol: rol});
     if (!r || !r.ok) throw new Error((r && r.error) || 'Error');
-    $(msgId).innerHTML = '✅ <b>' + esc(r.email) + '</b> autorizado como ' + esc(r.rol) +
-      (r.invitacionEnviada ? '. Invitación enviada por correo.' : ' (no se pudo enviar el correo: ' + esc(r.emailError || '') + ').') +
-      ' Código: <b>' + esc(r.codigo) + '</b>';
+    $(msgId).innerHTML = 'âœ… <b>' + esc(r.email) + '</b> autorizado como ' + esc(r.rol) +
+      (r.invitacionEnviada ? '. InvitaciÃ³n enviada por correo.' : ' (no se pudo enviar el correo: ' + esc(r.emailError || '') + ').') +
+      ' CÃ³digo: <b>' + esc(r.codigo) + '</b>';
     $('admEmail').value = ''; $('admNombre').value = '';
     cargarAdmin();
   } catch(e){ $(msgId).textContent = e.message || String(e); }
@@ -485,34 +502,34 @@ $('loginCodigo').addEventListener('keydown', function(e){ if (e.key === 'Enter')
 $('btnSolicitar').addEventListener('click', solicitar);
 function renderCuenta(){
   $('miCuenta').innerHTML = USER
-    ? '<b>' + esc(USER.email) + '</b> · ' + esc(USER.nombre || '') + ' · ' + esc(USER.rol) + '<br><span class="hint">La sesión queda guardada en este dispositivo: al cerrar la app no tienes que volver a entrar.</span>'
+    ? '<b>' + esc(USER.email) + '</b> Â· ' + esc(USER.nombre || '') + ' Â· ' + esc(USER.rol) + '<br><span class="hint">La sesiÃ³n queda guardada en este dispositivo: al cerrar la app no tienes que volver a entrar.</span>'
     : '';
 }
 $('btnCambiarCodigo').addEventListener('click', async function(){
   var c1 = ($('nuevoCodigo').value || '').trim().toUpperCase();
   var c2 = ($('nuevoCodigo2').value || '').trim().toUpperCase();
-  if (c1 !== c2) { $('cuentaMsg').textContent = 'Los códigos no coinciden.'; return; }
-  if (!/^[A-Z0-9]{4,12}$/.test(c1)) { $('cuentaMsg').textContent = 'Usa entre 4 y 12 letras o números.'; return; }
-  $('cuentaMsg').textContent = 'Cambiando…';
+  if (c1 !== c2) { $('cuentaMsg').textContent = 'Los cÃ³digos no coinciden.'; return; }
+  if (!/^[A-Z0-9]{4,12}$/.test(c1)) { $('cuentaMsg').textContent = 'Usa entre 4 y 12 letras o nÃºmeros.'; return; }
+  $('cuentaMsg').textContent = 'Cambiandoâ€¦';
   var r = await apiGet({action:'cambiarCodigo', codigoNuevo: c1}).catch(function(e){ return {ok:false, error:e.message}; });
-  if (!r || !r.ok) { $('cuentaMsg').textContent = (r && r.error) || 'No se pudo cambiar el código'; return; }
+  if (!r || !r.ok) { $('cuentaMsg').textContent = (r && r.error) || 'No se pudo cambiar el cÃ³digo'; return; }
   USER.codigo = c1; guardarUser(USER);
   $('nuevoCodigo').value = ''; $('nuevoCodigo2').value = '';
-  $('cuentaMsg').textContent = '✅ Código cambiado. Úsalo la próxima vez que entres.';
+  $('cuentaMsg').textContent = 'âœ… CÃ³digo cambiado. Ãšsalo la prÃ³xima vez que entres.';
 });
 $('btnLoginTop').addEventListener('click', function(){ mostrarLogin(); });
 $('btnCerrarLogin').addEventListener('click', function(){ ocultarLogin(); });
 $('btnSalir').addEventListener('click', function(){
-  if (confirm('¿Cerrar sesión en este dispositivo?')) { cerrarSesion(); cambiarTab('form'); }
+  if (confirm('Â¿Cerrar sesiÃ³n en este dispositivo?')) { cerrarSesion(); cambiarTab('form'); }
 });
 $('btnSalirTop').addEventListener('click', function(){
-  if (confirm('¿Cerrar sesión en este dispositivo?')) { cerrarSesion(); cambiarTab('form'); }
+  if (confirm('Â¿Cerrar sesiÃ³n en este dispositivo?')) { cerrarSesion(); cambiarTab('form'); }
 });
 $('adminUsers').addEventListener('click', async function(e){
   var borrar = e.target.closest('[data-borrar-user]');
   if (borrar){
     var emailB = borrar.dataset.borrarUser;
-    if (!confirm('¿Eliminar a ' + emailB + '? Ya no tendrá vínculo con la aplicación. Si lo vuelves a invitar, entrará con el rol que le asignes.')) return;
+    if (!confirm('Â¿Eliminar a ' + emailB + '? Ya no tendrÃ¡ vÃ­nculo con la aplicaciÃ³n. Si lo vuelves a invitar, entrarÃ¡ con el rol que le asignes.')) return;
     borrar.disabled = true;
     try {
       var rb = await apiGet({action:'usuarioBorrar', usuarioEmail: emailB});
@@ -566,7 +583,7 @@ function apiGet(params){
       if (data && data.ok === false && /No autorizado/.test(String(data.error || ''))) cerrarSesion(String(data.error));
       resolve(data);
     };
-    s.onerror = function(){ limpiar(); reject(new Error('Sin conexión con la API (revisa la URL o internet)')); };
+    s.onerror = function(){ limpiar(); reject(new Error('Sin conexiÃ³n con la API (revisa la URL o internet)')); };
     document.head.appendChild(s);
   });
 }
@@ -580,7 +597,7 @@ function apiPost(body){
   });
 }
 
-/* ================== Formulario: construcción ================== */
+/* ================== Formulario: construcciÃ³n ================== */
 function renderForm(){
   var html = '', sec = '';
   CAMPOS.forEach(function(c){
@@ -596,7 +613,7 @@ function renderForm(){
   $('formBox').addEventListener('input', function(){ formTouched = true; }, {once:true});
   setVal('FECHA_VERIFICACION', fechaHoraLocal());
   var fv = document.querySelector('[data-k="FECHA_VERIFICACION"]');
-  if (fv && !(USER && USER.rol === 'ADMIN')){ fv.disabled = true; fv.title = 'Se llena automáticamente. Solo el administrador puede cambiarla.'; }
+  if (fv && !(USER && USER.rol === 'ADMIN')){ fv.disabled = true; fv.title = 'Se llena automÃ¡ticamente. Solo el administrador puede cambiarla.'; }
 }
 function campoHtml(c){
   var id = 'f_' + c.k;
@@ -606,18 +623,18 @@ function campoHtml(c){
   if (c.t === 'select'){
     var opts = (c.opts || BOOT[c.src] || []);
     var esSrc = !c.opts;
-    ctrl = '<select id="' + id + '" data-k="' + c.k + '"><option value="">Seleccionar…</option>' +
+    ctrl = '<select id="' + id + '" data-k="' + c.k + '"><option value="">Seleccionarâ€¦</option>' +
       opts.filter(function(o){ return o !== ''; }).map(function(o){ return '<option value="' + esc(o) + '">' + esc(o) + '</option>'; }).join('') +
-      (esSrc ? '<option value="__OTRO">Otro (escribir)…</option>' : '') + '</select>';
+      (esSrc ? '<option value="__OTRO">Otro (escribir)â€¦</option>' : '') + '</select>';
     if (esSrc) ctrl += '<input id="' + id + '_otro" style="display:none;margin-top:6px" placeholder="Escribe el valor">';
   } else if (c.t === 'textarea'){
     ctrl = '<textarea id="' + id + '" data-k="' + c.k + '" placeholder="' + esc(c.ph || '') + '"></textarea>';
   } else if (c.t === 'gps'){
     return '<div class="' + cls + '">' + lbl +
-      '<div class="gps-row"><button type="button" class="btn light small" id="btnGPS">📍 Capturar mi ubicación</button>' +
-      '<span class="pill" id="gpsPill">Sin ubicación</span></div>' +
+      '<div class="gps-row"><button type="button" class="btn light small" id="btnGPS">ðŸ“ Capturar mi ubicaciÃ³n</button>' +
+      '<span class="pill" id="gpsPill">Sin ubicaciÃ³n</span></div>' +
       '<input type="hidden" id="f_LATITUD"><input type="hidden" id="f_LONGITUD"><input type="hidden" id="f_ALTITUD_MSNM"><input type="hidden" id="f_UBICACION_GPS">' +
-      '<div class="hint">Usa el GPS del celular para llenar latitud, longitud y altitud. Funciona sin internet: espera unos segundos hasta que la precisión mejore.</div></div>';
+      '<div class="hint">Usa el GPS del celular para llenar latitud, longitud y altitud. Funciona sin internet: espera unos segundos hasta que la precisiÃ³n mejore.</div></div>';
   } else {
     var type = c.t === 'number' ? 'number' : (c.t === 'date' ? 'date' : (c.t === 'datetime' ? 'datetime-local' : (c.t === 'email' ? 'email' : (c.t === 'tel' ? 'tel' : 'text'))));
     var extra = '';
@@ -684,7 +701,7 @@ function capturarGPS(){
   if (gpsWatchId != null && navigator.geolocation.clearWatch){ try { navigator.geolocation.clearWatch(gpsWatchId); } catch(e){} gpsWatchId = null; }
   if (gpsTimer){ clearTimeout(gpsTimer); gpsTimer = null; }
   var mejor = null;
-  pill.className = 'pill'; pill.textContent = 'Buscando señal GPS…';
+  pill.className = 'pill'; pill.textContent = 'Buscando seÃ±al GPSâ€¦';
   function terminar(err){
     if (gpsTimer){ clearTimeout(gpsTimer); gpsTimer = null; }
     if (gpsWatchId != null && navigator.geolocation.clearWatch){ try { navigator.geolocation.clearWatch(gpsWatchId); } catch(e){} gpsWatchId = null; }
@@ -696,19 +713,19 @@ function capturarGPS(){
       $('f_LATITUD').value = la; $('f_LONGITUD').value = lo; $('f_ALTITUD_MSNM').value = alt;
       $('f_UBICACION_GPS').value = 'https://maps.google.com/?q=' + la + ',' + lo;
       pill.className = 'pill ok';
-      pill.textContent = la + ', ' + lo + (acc != null ? ' · ±' + acc + ' m' : '') + (alt !== '' ? ' · ' + alt + ' msnm' : '');
+      pill.textContent = la + ', ' + lo + (acc != null ? ' Â· Â±' + acc + ' m' : '') + (alt !== '' ? ' Â· ' + alt + ' msnm' : '');
       formTouched = true;
     } else {
       pill.className = 'pill warn';
-      pill.textContent = 'No se pudo obtener ubicación' + (err && err.message ? ' (' + err.message + ')' : '');
+      pill.textContent = 'No se pudo obtener ubicaciÃ³n' + (err && err.message ? ' (' + err.message + ')' : '');
     }
   }
   function onPos(pos){
     if (!mejor || (pos.coords.accuracy || 1e9) < (mejor.coords.accuracy || 1e9)) mejor = pos;
     var c = mejor.coords;
     var acc = c.accuracy != null ? Math.round(c.accuracy) : null;
-    pill.textContent = 'Mejorando precisión…' + (acc != null ? ' ±' + acc + ' m' : '') + (c.altitude != null ? ' · ' + c.altitude.toFixed(1) + ' msnm' : '');
-    // si ya es muy precisa (≤8 m) o pasaron 12 s, nos quedamos con la mejor
+    pill.textContent = 'Mejorando precisiÃ³nâ€¦' + (acc != null ? ' Â±' + acc + ' m' : '') + (c.altitude != null ? ' Â· ' + c.altitude.toFixed(1) + ' msnm' : '');
+    // si ya es muy precisa (â‰¤8 m) o pasaron 12 s, nos quedamos con la mejor
     if ((pos.coords.accuracy || 1e9) <= 8) terminar();
   }
   function onErr(err){ if (!mejor) terminar(err); }
@@ -735,7 +752,7 @@ $('fotoInput').addEventListener('change', manejarFotos);
 $('fotoInputMulti').addEventListener('change', manejarFotos);
 function renderFotos(){
   $('fotosPrev').innerHTML = FOTOS.map(function(f, i){
-    return '<div class="thumb"><img src="' + f.dataUrl + '" alt="foto"><button type="button" data-i="' + i + '" title="Quitar">✕</button></div>';
+    return '<div class="thumb"><img src="' + f.dataUrl + '" alt="foto"><button type="button" data-i="' + i + '" title="Quitar">âœ•</button></div>';
   }).join('');
 }
 $('fotosPrev').addEventListener('click', function(e){
@@ -775,20 +792,20 @@ function nuevoIdFoto(idRegistro, i){
 
 /* ================== Guardar (offline-first) ================== */
 $('btnLimpiar').addEventListener('click', function(){
-  if (!confirm('¿Limpiar el formulario? Se borrarán los datos y las fotos agregadas (no los registros ya guardados).')) return;
+  if (!confirm('Â¿Limpiar el formulario? Se borrarÃ¡n los datos y las fotos agregadas (no los registros ya guardados).')) return;
   FOTOS = []; formTouched = false; salirModoEdicion(); renderForm(); refrescarDatalists(); renderFotos(); quitarBanner(); window.scrollTo(0, 0);
 });
 $('btnGuardar').addEventListener('click', guardar);
 
 async function guardar(){
   if (GUARDANDO) return;
-  if (!USER){ banner('warn', 'Inicia sesión para poder registrar.'); mostrarLogin(); return; }
+  if (!USER){ banner('warn', 'Inicia sesiÃ³n para poder registrar.'); mostrarLogin(); return; }
   quitarBanner();
   var datos = formValues();
   datos._nFotos = FOTOS.length;
   var faltan = CAMPOS.filter(function(c){ return c.req && !datos[c.k]; }).map(function(c){ return c.l; });
   if (faltan.length){ banner('err', 'Completa los campos obligatorios: <b>' + esc(faltan.join(', ')) + '</b>'); window.scrollTo(0, 0); return; }
-  if (datos.CORREO_ELECTRONICO && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(datos.CORREO_ELECTRONICO)){ banner('err', 'El correo electrónico no es válido.'); return; }
+  if (datos.CORREO_ELECTRONICO && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(datos.CORREO_ELECTRONICO)){ banner('err', 'El correo electrÃ³nico no es vÃ¡lido.'); return; }
   if (datos.EDAD && (Number(datos.EDAD) < 0 || Number(datos.EDAD) > 120)){ banner('err', 'Revisa la edad.'); return; }
   if (EDIT_ID){
     GUARDANDO = true; setGuardando(true);
@@ -797,7 +814,7 @@ async function guardar(){
       var ed = await apiGet({action:'actualizar', idRegistro: idEditado, datos: JSON.stringify(datos)});
       if (!ed || !ed.ok) throw new Error((ed && ed.error) || 'No se pudo actualizar');
       salirModoEdicion(); renderForm(); refrescarDatalists();
-      banner('ok', '✅ Registro <b>' + esc(idEditado) + '</b> actualizado. ' + esc(ed.nota || ''));
+      banner('ok', 'âœ… Registro <b>' + esc(idEditado) + '</b> actualizado. ' + esc(ed.nota || ''));
       await actualizarUI();
       cambiarTab('list');
     } catch(err){
@@ -817,11 +834,11 @@ async function guardar(){
     }
     var nFotos = FOTOS.length;
     var online = navigator.onLine && !!CFG.api;
-    var colaMsg = !CFG.api ? '⚠️ Falta configurar la URL de la API en <a href="#" id="lnkBannerCfg">Ajustes</a> para que se suba a Google.' :
-      (online ? 'Se está subiendo a tu Google Sheet y Drive…' : 'Cuando vuelva internet se subirá solo a tu Google Sheet y Drive.');
+    var colaMsg = !CFG.api ? 'âš ï¸ Falta configurar la URL de la API en <a href="#" id="lnkBannerCfg">Ajustes</a> para que se suba a Google.' :
+      (online ? 'Se estÃ¡ subiendo a tu Google Sheet y Driveâ€¦' : 'Cuando vuelva internet se subirÃ¡ solo a tu Google Sheet y Drive.');
     banner(online ? 'info' : (CFG.api ? 'ok' : 'warn'),
-      '✅ Registro <b>' + esc(id) + '</b> guardado en este dispositivo' + (nFotos ? ' con ' + nFotos + ' foto(s)' : '') + '. ' + colaMsg +
-      '<br><a href="#" id="lnkBannerList">Ver en Registros</a> · <a href="#" id="lnkBannerCfg">Ajustes</a>');
+      'âœ… Registro <b>' + esc(id) + '</b> guardado en este dispositivo' + (nFotos ? ' con ' + nFotos + ' foto(s)' : '') + '. ' + colaMsg +
+      '<br><a href="#" id="lnkBannerList">Ver en Registros</a> Â· <a href="#" id="lnkBannerCfg">Ajustes</a>');
     FOTOS = []; formTouched = false; renderForm(); refrescarDatalists(); renderFotos();
     window.scrollTo(0, 0);
     await actualizarUI();
@@ -834,14 +851,14 @@ async function guardar(){
 function setGuardando(on){
   var b = $('btnGuardar');
   b.disabled = on;
-  b.innerHTML = on ? '<span class="spinner"></span> Guardando…' : 'Guardar registro';
+  b.innerHTML = on ? '<span class="spinner"></span> Guardandoâ€¦' : 'Guardar registro';
 }
 document.addEventListener('click', function(e){
   if (e.target && e.target.id === 'lnkBannerList'){ e.preventDefault(); cambiarTab('list'); }
   if (e.target && e.target.id === 'lnkBannerCfg'){ e.preventDefault(); cambiarTab('cfg'); }
 });
 
-/* ================== Sincronización ================== */
+/* ================== SincronizaciÃ³n ================== */
 async function enviarRegistro(r){
   try { await apiPost({action:'guardar', idRegistro: r.id, datos: r.datos}); }
   catch (e){ return false; }
@@ -885,7 +902,7 @@ async function sincronizar(){
     }
     try { await refrescarRemoto(); } catch (e){}
     var pend = (await dbAll('registros')).length + (await dbAll('fotos')).length;
-    if (habiaPendiente && pend === 0) banner('ok', '✅ Sincronización completa: todo quedó en tu Google Sheet y tu carpeta de Evidencias.');
+    if (habiaPendiente && pend === 0) banner('ok', 'âœ… SincronizaciÃ³n completa: todo quedÃ³ en tu Google Sheet y tu carpeta de Evidencias.');
   } catch (e){ /* se reintenta luego */ }
   finally {
     sincronizando = false;
@@ -901,15 +918,15 @@ async function actualizarUI(){
   var pend = regs.length + fotos.length;
   var chip = $('syncChip');
   var txt, cls = 'info';
-  if (!USER){ txt = '🔒 Sin sesión'; cls = 'warn'; }
-  else if (!CFG.api){ txt = '⚙️ Configura la API'; cls = 'warn'; }
-  else if (sincronizando){ txt = '🔄 Sincronizando…'; }
-  else if (!navigator.onLine){ txt = '📴 Sin conexión' + (pend ? ' · ' + pend + ' por subir' : ''); cls = 'warn'; }
-  else if (pend){ txt = '⏳ ' + pend + ' por subir'; cls = 'warn'; }
-  else { txt = '✅ Todo sincronizado'; cls = 'ok'; }
+  if (!USER){ txt = 'ðŸ”’ Sin sesiÃ³n'; cls = 'warn'; }
+  else if (!CFG.api){ txt = 'âš™ï¸ Configura la API'; cls = 'warn'; }
+  else if (sincronizando){ txt = 'ðŸ”„ Sincronizandoâ€¦'; }
+  else if (!navigator.onLine){ txt = 'ðŸ“´ Sin conexiÃ³n' + (pend ? ' Â· ' + pend + ' por subir' : ''); cls = 'warn'; }
+  else if (pend){ txt = 'â³ ' + pend + ' por subir'; cls = 'warn'; }
+  else { txt = 'âœ… Todo sincronizado'; cls = 'ok'; }
   chip.textContent = txt; chip.className = 'chip ' + cls;
-  $('tabList').textContent = 'Registros' + (pend ? ' ⏳' + pend : '');
-  var pendHtml = '<b>' + regs.length + '</b> registro(s) pendiente(s) · <b>' + fotos.length + '</b> foto(s) pendiente(s)';
+  $('tabList').textContent = 'Registros' + (pend ? ' â³' + pend : '');
+  var pendHtml = '<b>' + regs.length + '</b> registro(s) pendiente(s) Â· <b>' + fotos.length + '</b> foto(s) pendiente(s)';
   if ($('cfgPend')) $('cfgPend').innerHTML = pendHtml;
 }
 
@@ -925,7 +942,7 @@ async function refrescarRemoto(){
   return r;
 }
 async function cargarLista(){
-  if (!USER){ $('listBox').innerHTML = '<div class="empty">Inicia sesión para ver los registros.</div>'; $('listInfo').textContent = ''; return; }
+  if (!USER){ $('listBox').innerHTML = '<div class="empty">Inicia sesiÃ³n para ver los registros.</div>'; $('listInfo').textContent = ''; return; }
   var q = ($('q').value || '').trim().toLowerCase();
   var pendRegs = [], pendFotos = [], cache = null, remotoErr = null;
   try { pendRegs = await dbAll('registros'); pendFotos = await dbAll('fotos'); cache = await dbGet('cache', 'lista'); } catch (e){}
@@ -959,16 +976,16 @@ async function cargarLista(){
     });
   }
   var info = lista.length + ' registro(s)';
-  if (remotoErr) info += ' · mostrando copia local' + (navigator.onLine ? ' (error: ' + (remotoErr.message || remotoErr) + ')' : '');
-  else if (!online) info += ' · sin conexión (datos guardados en el dispositivo)';
-  if (cache && cache.ts) info += ' · actualizado ' + new Date(cache.ts).toLocaleString();
+  if (remotoErr) info += ' Â· mostrando copia local' + (navigator.onLine ? ' (error: ' + (remotoErr.message || remotoErr) + ')' : '');
+  else if (!online) info += ' Â· sin conexiÃ³n (datos guardados en el dispositivo)';
+  if (cache && cache.ts) info += ' Â· actualizado ' + new Date(cache.ts).toLocaleString();
   $('listInfo').textContent = info;
   renderLista(lista);
 }
 
 function renderLista(regs){
   LISTA_ACTUAL = regs;
-  if (!regs.length){ $('listBox').innerHTML = '<div class="empty">' + (navigator.onLine ? 'Aún no hay registros.' : 'Sin conexión y todavía no hay registros guardados en este dispositivo.') + '</div>'; return; }
+  if (!regs.length){ $('listBox').innerHTML = '<div class="empty">' + (navigator.onLine ? 'AÃºn no hay registros.' : 'Sin conexiÃ³n y todavÃ­a no hay registros guardados en este dispositivo.') + '</div>'; return; }
   var html = regs.map(function(r){
     var id = r.ID_REGISTRO || '';
     var pend = !!r._pendiente;
@@ -980,14 +997,14 @@ function renderLista(regs){
       return '<span>' + esc(c.l) + '</span><b>' + esc(v) + '</b>';
     }).join('') + '</div>' +
     '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">' +
-    '<button type="button" class="btn blue small" data-addfotos="' + esc(id) + '">📷 Agregar fotos</button>' +
-    (!pend ? '<button type="button" class="btn ghost small" data-edit="' + esc(id) + '">✏️ Editar</button>' : '') +
-    (USER && USER.rol === 'ADMIN' ? '<button type="button" class="btn danger small" data-del="' + esc(id) + '">🗑️ Eliminar</button>' : '') +
-    '<span class="pill' + (pend ? ' warn' : '') + '">' + (pend ? '⏳ Por subir a Google' : '☁️ En Google') + (nf ? ' · 📷 ' + nf : '') + '</span>' +
-    (!pend && r.CARPETA_EVIDENCIAS ? '<a class="btn ghost small" href="' + esc(r.CARPETA_EVIDENCIAS) + '" target="_blank" rel="noopener">📁 Carpeta</a>' : '') +
+    '<button type="button" class="btn blue small" data-addfotos="' + esc(id) + '">ðŸ“· Agregar fotos</button>' +
+    (!pend ? '<button type="button" class="btn ghost small" data-edit="' + esc(id) + '">âœï¸ Editar</button>' : '') +
+    (USER && USER.rol === 'ADMIN' ? '<button type="button" class="btn danger small" data-del="' + esc(id) + '">ðŸ—‘ï¸ Eliminar</button>' : '') +
+    '<span class="pill' + (pend ? ' warn' : '') + '">' + (pend ? 'â³ Por subir a Google' : 'â˜ï¸ En Google') + (nf ? ' Â· ðŸ“· ' + nf : '') + '</span>' +
+    (!pend && r.CARPETA_EVIDENCIAS ? '<a class="btn ghost small" href="' + esc(r.CARPETA_EVIDENCIAS) + '" target="_blank" rel="noopener">ðŸ“ Carpeta</a>' : '') +
     '</div>';
     return '<div class="rec' + (pend ? ' pend' : '') + '"><div class="top"><div><b>' + esc(r.NOMBRE_COMPLETO || '(sin nombre)') + '</b>' +
-      '<div class="meta">' + esc(r.CORREGIMIENTO || '') + ' · C.C. ' + esc(r.IDENTIFICACION_CC || '—') + ' · ' + esc(r.FECHA_VERIFICACION || '') + '</div></div>' +
+      '<div class="meta">' + esc(r.CORREGIMIENTO || '') + ' Â· C.C. ' + esc(r.IDENTIFICACION_CC || 'â€”') + ' Â· ' + esc(r.FECHA_VERIFICACION || '') + '</div></div>' +
       '<div class="id">' + esc(id) + '</div></div>' +
       '<details><summary>Ver detalle y agregar fotos</summary>' + detalle + '</div></div>';
   }).join('');
@@ -1025,19 +1042,19 @@ function cargarEnFormulario(rec, id){
   ['LATITUD','LONGITUD','ALTITUD_MSNM','UBICACION_GPS'].forEach(function(k){ var e = $('f_' + k); if (e) e.value = rec[k] == null ? '' : rec[k]; });
   var pill = $('gpsPill');
   if (pill){
-    if (rec.LATITUD || rec.UBICACION_GPS){ pill.className = 'pill ok'; pill.textContent = [rec.LATITUD, rec.LONGITUD].filter(Boolean).join(', ') + (rec.ALTITUD_MSNM ? ' · ' + rec.ALTITUD_MSNM + ' msnm' : ''); }
-    else { pill.className = 'pill'; pill.textContent = 'Sin ubicación'; }
+    if (rec.LATITUD || rec.UBICACION_GPS){ pill.className = 'pill ok'; pill.textContent = [rec.LATITUD, rec.LONGITUD].filter(Boolean).join(', ') + (rec.ALTITUD_MSNM ? ' Â· ' + rec.ALTITUD_MSNM + ' msnm' : ''); }
+    else { pill.className = 'pill'; pill.textContent = 'Sin ubicaciÃ³n'; }
   }
   $('cardFotos').style.display = 'none';
   var fv = document.querySelector('[data-k="FECHA_VERIFICACION"]');
   if (fv && !(USER && USER.rol === 'ADMIN')){ fv.disabled = true; fv.title = 'Solo el administrador puede cambiarla.'; }
-  $('btnGuardar').innerHTML = '💾 Guardar cambios';
+  $('btnGuardar').innerHTML = 'ðŸ’¾ Guardar cambios';
   cambiarTab('form');
-  banner('info', '✏️ Editando el registro <b>' + esc(id) + '</b>. Al guardar quedará la nota de quién hizo el cambio.');
+  banner('info', 'âœï¸ Editando el registro <b>' + esc(id) + '</b>. Al guardar quedarÃ¡ la nota de quiÃ©n hizo el cambio.');
   window.scrollTo(0, 0);
 }
 
-/* Agregar fotos a un registro existente (también offline) */
+/* Agregar fotos a un registro existente (tambiÃ©n offline) */
 var inputFotosLista = null;
 $('listBox').addEventListener('click', function(e){
   var editBtn = e.target.closest('[data-edit]');
@@ -1050,7 +1067,7 @@ $('listBox').addEventListener('click', function(e){
   var delBtn = e.target.closest('[data-del]');
   if (delBtn){
     var idDel = delBtn.dataset.del;
-    if (!confirm('¿Eliminar el registro ' + idDel + '? Se borran también sus fotos y su carpeta de Drive.')) return;
+    if (!confirm('Â¿Eliminar el registro ' + idDel + '? Se borran tambiÃ©n sus fotos y su carpeta de Drive.')) return;
     (async function(){
       try {
         try { await dbDel('registros', idDel); } catch(err){}
@@ -1058,7 +1075,7 @@ $('listBox').addEventListener('click', function(e){
         for (var i = 0; i < fts.length; i++) if (fts[i].idRegistro === idDel) await dbDel('fotos', fts[i].idFoto);
         var r = await apiGet({action:'eliminar', idRegistro: idDel});
         if (!r || !r.ok) throw new Error((r && r.error) || 'Error');
-        banner('ok', '🗑️ Registro <b>' + esc(idDel) + '</b> eliminado (' + (r.fotosEliminadas || 0) + ' foto(s) y su carpeta).');
+        banner('ok', 'ðŸ—‘ï¸ Registro <b>' + esc(idDel) + '</b> eliminado (' + (r.fotosEliminadas || 0) + ' foto(s) y su carpeta).');
       } catch(err){ banner('err', 'No se pudo eliminar: ' + esc(err.message || err)); }
       await actualizarUI();
       cargarLista();
@@ -1081,7 +1098,7 @@ $('listBox').addEventListener('click', function(e){
         var f = await comprimirImagen(files[i]);
         var idFoto = nuevoIdFoto(id);
         while (true) {
-          // evita colisión con otra foto ya en cola
+          // evita colisiÃ³n con otra foto ya en cola
           var existente = await dbGet('fotos', idFoto);
           if (!existente) break;
           idFoto = id + '-F' + Date.now().toString(36).toUpperCase() + Math.floor(Math.random() * 999);
@@ -1089,7 +1106,7 @@ $('listBox').addEventListener('click', function(e){
         await dbPut('fotos', {idFoto: idFoto, idRegistro: id, mime: f.mime, nombre: f.nombre, base64: f.base64, creado: Date.now() + i});
         enviadas++;
       }
-      banner('info', '📷 ' + enviadas + ' foto(s) agregadas a <b>' + esc(id) + '</b>. ' + (navigator.onLine && CFG.api ? 'Subiendo a Drive…' : 'Se subirán a Drive cuando vuelva internet.'));
+      banner('info', 'ðŸ“· ' + enviadas + ' foto(s) agregadas a <b>' + esc(id) + '</b>. ' + (navigator.onLine && CFG.api ? 'Subiendo a Driveâ€¦' : 'Se subirÃ¡n a Drive cuando vuelva internet.'));
     } catch (err){ banner('err', 'No se pudieron agregar las fotos: ' + esc(err.message || err)); }
     await actualizarUI();
     cargarLista();
@@ -1103,33 +1120,33 @@ $('btnCfgGuardar').addEventListener('click', async function(){
   var api = $('cfgApi').value.trim();
   CFG.api = api; CFG.pin = $('cfgPin').value.trim();
   guardarCfg(); actualizarUI();
-  $('cfgEstado').innerHTML = '<span style="color:#175c37">Conexión guardada en este dispositivo.</span>';
+  $('cfgEstado').innerHTML = '<span style="color:#175c37">ConexiÃ³n guardada en este dispositivo.</span>';
   if (api && navigator.onLine){
-    try { await apiGet({action:'ping'}); $('cfgEstado').innerHTML = '<span style="color:#175c37">✅ Conexión guardada. La API responde correctamente.</span>'; sincronizar(); }
-    catch (e){ $('cfgEstado').innerHTML = '<span style="color:#8e2b20">⚠️ Guardada, pero no respondió: ' + esc(e.message || e) + '</span>'; }
+    try { await apiGet({action:'ping'}); $('cfgEstado').innerHTML = '<span style="color:#175c37">âœ… ConexiÃ³n guardada. La API responde correctamente.</span>'; sincronizar(); }
+    catch (e){ $('cfgEstado').innerHTML = '<span style="color:#8e2b20">âš ï¸ Guardada, pero no respondiÃ³: ' + esc(e.message || e) + '</span>'; }
   }
 });
 $('btnCfgProbar').addEventListener('click', async function(){
   var api = $('cfgApi').value.trim();
   if (!api){ $('cfgEstado').textContent = 'Escribe primero la URL de la API.'; return; }
   var antes = CFG.api; CFG.api = api;
-  $('cfgEstado').textContent = 'Probando conexión…';
+  $('cfgEstado').textContent = 'Probando conexiÃ³nâ€¦';
   try {
     var r = await apiGet({action:'ping'});
-    if (r && r.ok) $('cfgEstado').innerHTML = '<span style="color:#175c37">✅ Conexión OK (versión ' + esc(r.version || '') + ').</span>';
-    else $('cfgEstado').innerHTML = '<span style="color:#8e2b20">La API respondió con error: ' + esc((r && r.error) || 'desconocido') + '</span>';
+    if (r && r.ok) $('cfgEstado').innerHTML = '<span style="color:#175c37">âœ… ConexiÃ³n OK (versiÃ³n ' + esc(r.version || '') + ').</span>';
+    else $('cfgEstado').innerHTML = '<span style="color:#8e2b20">La API respondiÃ³ con error: ' + esc((r && r.error) || 'desconocido') + '</span>';
   } catch (e){
     CFG.api = antes;
-    $('cfgEstado').innerHTML = '<span style="color:#8e2b20">❌ ' + esc(e.message || e) + '</span>';
+    $('cfgEstado').innerHTML = '<span style="color:#8e2b20">âŒ ' + esc(e.message || e) + '</span>';
   }
 });
 $('btnSync').addEventListener('click', async function(){
   if (!CFG.api){ banner('err', 'Primero configura la URL de la API en Ajustes.'); return; }
-  if (!navigator.onLine){ banner('warn', 'Sin conexión. Se sincronizará automáticamente cuando vuelva internet.'); return; }
+  if (!navigator.onLine){ banner('warn', 'Sin conexiÃ³n. Se sincronizarÃ¡ automÃ¡ticamente cuando vuelva internet.'); return; }
   await sincronizar();
   var pend = (await dbAll('registros')).length + (await dbAll('fotos')).length;
-  if (pend === 0) banner('ok', '✅ Todo sincronizado con Google Sheets y Drive.');
-  else banner('warn', 'Quedan ' + pend + ' elemento(s) por subir. Revisa la URL/PIN en Ajustes o inténtalo de nuevo.');
+  if (pend === 0) banner('ok', 'âœ… Todo sincronizado con Google Sheets y Drive.');
+  else banner('warn', 'Quedan ' + pend + ' elemento(s) por subir. Revisa la URL/PIN en Ajustes o intÃ©ntalo de nuevo.');
 });
 
 /* ================== Tabs ================== */
@@ -1198,3 +1215,4 @@ setInterval(function(){
 </script>
 </body>
 </html>
+

@@ -1,11 +1,12 @@
 /* Service Worker: cachea la app para abrir sin internet */
-const CACHE = 'umata-2027-v15';
+const CACHE = 'umata-2027-v16';
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icons/icon-192.png',
-  './icons/icon-512.png'
+  './icons/icon-512.png',
+  './icons/logo.png'
 ];
 
 self.addEventListener('install', (event) => {
