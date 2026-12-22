@@ -677,10 +677,9 @@ function actualizarConsolidado_() {
   est.autoResizeColumns(1, 4);
 
   // GRAFICOS
-  const ss = sh.getParent();
   if (corrs.length) {
     try {
-      const ch1 = ss.newChart().setChartType(Charts.ChartType.BAR)
+      const ch1 = est.newChart().setChartType(Charts.ChartType.BAR)
         .addRange(est.getRange(filaCorr, 1, corrs.length, 1))
         .addRange(est.getRange(filaCorr, 3, corrs.length, 1))
         .setPosition(4, 6, 0, 0).setTitle('Área por corregimiento (ha)')
@@ -690,7 +689,7 @@ function actualizarConsolidado_() {
   }
   if (tops.length) {
     try {
-      const ch2 = ss.newChart().setChartType(Charts.ChartType.PIE)
+      const ch2 = est.newChart().setChartType(Charts.ChartType.PIE)
         .addRange(est.getRange(filaCult, 1, tops.length, 2))
         .setPosition(filaCult, 6, 0, 0).setTitle('Cultivos más frecuentes').build();
       est.insertChart(ch2);
