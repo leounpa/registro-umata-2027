@@ -42,6 +42,15 @@ function doGet(e) {
   var p = (e && e.parameter) || {};
   var res = route_(p.action || 'ping', {
     pin: p.pin || '',
+    email: p.email || '',
+    codigo: p.codigo || '',
+    nombre: p.nombre || '',
+    telefono: p.telefono || '',
+    corregimiento: p.corregimiento || '',
+    nuevoEmail: p.nuevoEmail || '',
+    usuarioEmail: p.usuarioEmail || '',
+    rol: p.rol || '',
+    idRegistro: p.idRegistro || '',
     q: p.q || '',
     tipo: p.tipo || '',
     ids: p.ids ? String(p.ids).split(',') : []
