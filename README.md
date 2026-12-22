@@ -1,5 +1,7 @@
 # REGISTRO UMATA 2027 — PWA offline + Google Sheets + Google Drive (gratis)
 
+> 📘 Para montarlo desde cero con otra cuenta: ver **[MANUAL.md](MANUAL.md)**.
+
 App web instalable en el celular (PWA) que **funciona sin internet** y **se sincroniza sola** al volver la conexión. Reemplaza AppSheet sin licencias:
 
 ```
@@ -11,7 +13,7 @@ Google Apps Script (apps-script/Codigo.gs)  ← corre con tu cuenta Google
         │      · pestaña REGISTRO_CAMPO  (una fila por productor, 29 columnas)
         │      · pestaña EVIDENCIAS_FOTOS (se crea sola: ID_FOTO | ID_REGISTRO | FOTO)
         └──► Google Drive "UMATA_2027_BASE_Y_EVIDENCIAS"
-               · Evidencias/<CORREGIMIENTO>/<ID_REGISTRO>/<ID_FOTO>.jpg
+               · Evidencias/<CORREGIMIENTO>/<VEREDA>/<NOMBRE> - <PREDIO> - <FECHA>/<ID_FOTO>-F01.jpg…
                · el enlace de la carpeta se guarda en CARPETA_EVIDENCIAS
 ```
 

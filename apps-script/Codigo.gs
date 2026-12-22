@@ -30,6 +30,7 @@ const PHOTO_HEADERS = ['ID_FOTO', 'ID_REGISTRO', 'FOTO'];
 const USERS_TABLE   = 'USUARIOS_APP';
 const USER_HEADERS  = ['EMAIL', 'NOMBRE', 'ROL', 'CODIGO', 'ESTADO', 'CREADO'];
 const OWNER_EMAIL   = 'leounpa@gmail.com'; // correo dueño de la app
+const APP_URL       = 'https://leounpa.github.io/registro-umata-2027/'; // enlace público de la PWA
 const NUMERICOS = ['EDAD','AREA_PREDIO','LATITUD','LONGITUD','ALTITUD_MSNM','PUNTAJE'];
 const REQUERIDOS = ['CORREGIMIENTO','NOMBRE_COMPLETO','IDENTIFICACION_CC'];
 const NO_CORREGIMIENTOS = ['REGISTRO_CAMPO','EVIDENCIAS_FOTOS','CONSOLIDADO_GENERAL','SELECCIONADOS_TOP','USUARIOS_APP'];
@@ -416,7 +417,7 @@ function apiUsuarioAgregar_(email, nombre, rol, sesion) {
   } else {
     sh.appendRow([email, nombre, rol, codigo, 'ACTIVO', new Date()]);
   }
-  const url = 'https://leounpa.github.io/registro-umata-2027/';
+  const url = APP_URL;
   let invitacionEnviada = true, emailError = '';
   try {
     MailApp.sendEmail({
