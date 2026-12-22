@@ -28,6 +28,7 @@ const HEADERS = ['ID_REGISTRO','CORREGIMIENTO','EDAD','NOMBRE_COMPLETO','IDENTIF
 
 const PHOTO_HEADERS = ['ID_FOTO', 'ID_REGISTRO', 'FOTO'];
 const USERS_TABLE   = 'USUARIOS_APP';
+const RESP_TABLE    = 'EST_RESPONSABLES';
 const USER_HEADERS  = ['EMAIL', 'NOMBRE', 'CARGO', 'ROL', 'CODIGO', 'ESTADO', 'CREADO'];
 const OWNER_EMAIL   = 'leounpa@gmail.com'; // correo dueño de la app
 const APP_URL       = 'https://leounpa.github.io/registro-umata-2027/'; // enlace público de la PWA
@@ -96,8 +97,9 @@ function route_(action, d) {
       case 'bootstrap': return apiBootstrap_();
       case 'listar':  return apiListar_(d.q);
       case 'estado':  return apiEstado_(d.tipo, d.ids);
-      case 'guardar': return apiGuardar_(d.idRegistro, d.datos);
+      case 'guardar': return apiGuardar_(d.idRegistro, d.datos, sesion);
       case 'actualizar': return apiActualizar_(d.idRegistro, d.datos, sesion);
+      case 'responsables': return apiResponsables_(sesion);
       case 'foto':    return apiSubirFoto_(d.idRegistro, d.idFoto, d.mime, d.base64);
       case 'eliminar': return apiEliminar_(d.idRegistro, sesion);
       case 'cambiarCodigo': return apiCambiarCodigo_(d.codigoNuevo, sesion);
@@ -199,8 +201,9 @@ function apiEstado_(tipo, ids) {
 }
 
 /** Guarda un registro. Idempotente: si el ID ya existe no duplica. */
-function apiGuardar_(idRegistro, datos) {
+function apiGuardar_(idRegistro, datos, sesion) {
   datos = datos || {};
+  if (sesion && sesion.nombre) datos.PERSONAL_RESPONSABLE = sesion.nombre;
   idRegistro = limpiar_(idRegistro || datos.ID_REGISTRO || '');
   if (!idRegistro) return { ok: false, error: 'Falta ID_REGISTRO' };
   if (!/^[A-Za-z0-9_\-\.]{3,60}$/.test(idRegistro)) return { ok: false, error: 'ID_REGISTRO inválido' };
@@ -549,6 +552,41 @@ function apiEliminar_(idRegistro, sesion) {
     }
     return { ok: true, id: idRegistro, filaEliminada: !!fila, fotosEliminadas: fotos, carpetaBorrada: carpetaBorrada };
   } finally { lock.release(); }
+}
+
+/** Actualiza EST_RESPONSABLES: nombres del equipo y atenciones realizadas. Solo administrador. */
+function apiResponsables_(sesion) {
+  if (sesion.rol !== 'ADMIN') return { ok: false, error: 'Solo el administrador puede ver el consolidado' };
+  return { ok: true, responsables: actualizarResponsables_() };
+}
+
+function actualizarResponsables_() {
+  const sh = ensureSheet_(TABLE, HEADERS);
+  const headers = getHeaders_(sh);
+  const idx = headers.indexOf('PERSONAL_RESPONSABLE');
+  const counts = {};
+  if (idx !== -1 && sh.getLastRow() >= 2) {
+    sh.getRange(2, idx + 1, sh.getLastRow() - 1, 1).getValues().forEach(function (r) {
+      const v = limpiar_(r[0]);
+      if (v) counts[v] = (counts[v] || 0) + 1;
+    });
+  }
+  // incluye a los usuarios ya registrados aunque tengan 0 atenciones
+  const ush = ensureUsers_();
+  const uh = getHeaders_(ush);
+  if (ush.getLastRow() >= 2) {
+    ush.getRange(2, 1, ush.getLastRow() - 1, uh.length).getValues().forEach(function (r) {
+      const o = {};
+      uh.forEach(function (h, i) { o[h] = r[i]; });
+      const n = String(o.NOMBRE || '').trim();
+      if (n && !(n in counts)) counts[n] = 0;
+    });
+  }
+  const orden = Object.keys(counts).sort(function (a, b) { return (counts[b] - counts[a]) || a.localeCompare(b); }).slice(0, 25);
+  const est = ensureSheet_(RESP_TABLE, ['', 'PERSONAL RESPONSABLE', 'ATENCIONES REALIZADAS']);
+  est.getRange(5, 2, 25, 2).clearContent();
+  if (orden.length) est.getRange(5, 2, orden.length, 2).setValues(orden.map(function (n) { return [n, counts[n]]; }));
+  return orden.map(function (n) { return { nombre: n, atenciones: counts[n] }; });
 }
 
 /* ============================ Utilidades ============================ */

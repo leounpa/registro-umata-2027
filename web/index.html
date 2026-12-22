@@ -253,6 +253,10 @@ textarea{min-height:84px;resize:vertical}
       <div id="adminUsers"><div class="empty">Cargando…</div></div>
     </div>
     <div class="card">
+      <h2>Consolidado de responsables</h2>
+      <div id="adminResp" class="hint">Cargando…</div>
+    </div>
+    <div class="card">
       <h2>Invitar usuario</h2>
       <div class="grid">
         <div class="field full"><label for="admEmail">Correo electrónico</label><input id="admEmail" type="email" placeholder="correo@ejemplo.com"></div>
@@ -465,6 +469,13 @@ async function cargarAdmin(){
   if (!USER || USER.rol !== 'ADMIN') return;
   $('adminUsers').innerHTML = '<div class="empty">Cargando…</div>';
   try {
+    var resp = await apiGet({action:'responsables'}).catch(function(){ return null; });
+    if (resp && resp.ok){
+      var lista = resp.responsables || [];
+      $('adminResp').innerHTML = lista.length
+        ? lista.map(function (x) { return '<div class="user-row"><div class="datos"><b>' + esc(x.nombre) + '</b></div><span class="pill ok">' + esc(x.atenciones) + ' atención(es)</span></div>'; }).join('')
+        : 'Aún no hay responsables con registros.';
+    } else if (resp && resp.error) { $('adminResp').textContent = resp.error; }
     var r = await apiGet({action:'usuarios'});
     if (!r || !r.ok) throw new Error((r && r.error) || 'Error');
     var us = r.usuarios || [];
@@ -624,6 +635,8 @@ function renderForm(){
   setVal('FECHA_VERIFICACION', fechaHoraLocal());
   var fv = document.querySelector('[data-k="FECHA_VERIFICACION"]');
   if (fv && !(USER && USER.rol === 'ADMIN')){ fv.disabled = true; fv.title = 'Se llena automáticamente. Solo el administrador puede cambiarla.'; }
+  var fr = document.querySelector('[data-k="PERSONAL_RESPONSABLE"]');
+  if (fr && USER){ fr.value = USER.nombre || ''; fr.disabled = true; fr.title = 'Se llena automáticamente con tu nombre.'; }
 }
 function campoHtml(c){
   var id = 'f_' + c.k;
@@ -1074,6 +1087,8 @@ function cargarEnFormulario(rec, id){
   $('cardFotos').style.display = 'none';
   var fv = document.querySelector('[data-k="FECHA_VERIFICACION"]');
   if (fv && !(USER && USER.rol === 'ADMIN')){ fv.disabled = true; fv.title = 'Solo el administrador puede cambiarla.'; }
+  var fr = document.querySelector('[data-k="PERSONAL_RESPONSABLE"]');
+  if (fr){ fr.disabled = true; fr.title = 'Corresponde al responsable original del registro.'; }
   $('btnGuardar').innerHTML = '💾 Guardar cambios';
   cambiarTab('form');
   banner('info', '✏️ Editando el registro <b>' + esc(id) + '</b>. Al guardar quedará la nota de quién hizo el cambio.');
