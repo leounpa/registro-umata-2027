@@ -633,8 +633,13 @@ function campoHtml(c){
     return '<div class="' + cls + '">' + lbl +
       '<div class="gps-row"><button type="button" class="btn light small" id="btnGPS">📍 Capturar mi ubicación</button>' +
       '<span class="pill" id="gpsPill">Sin ubicación</span></div>' +
-      '<input type="hidden" id="f_LATITUD"><input type="hidden" id="f_LONGITUD"><input type="hidden" id="f_ALTITUD_MSNM"><input type="hidden" id="f_UBICACION_GPS">' +
-      '<div class="hint">Usa el GPS del celular para llenar latitud, longitud y altitud. Funciona sin internet: espera unos segundos hasta que la precisión mejore.</div></div>';
+      '<div class="grid" style="margin-top:8px">' +
+        '<div class="field"><label for="f_LATITUD">Latitud</label><input id="f_LATITUD" inputmode="decimal" placeholder="Ej: 3.451647"></div>' +
+        '<div class="field"><label for="f_LONGITUD">Longitud</label><input id="f_LONGITUD" inputmode="decimal" placeholder="Ej: -76.532025"></div>' +
+        '<div class="field"><label for="f_ALTITUD_MSNM">Altitud (msnm)</label><input id="f_ALTITUD_MSNM" inputmode="decimal" placeholder="Ej: 995"></div>' +
+      '</div>' +
+      '<input type="hidden" id="f_UBICACION_GPS">' +
+      '<div class="hint">Funciona sin internet. Si el GPS no captura, escribe latitud, longitud y altitud manualmente.</div></div>';
   } else {
     var type = c.t === 'number' ? 'number' : (c.t === 'date' ? 'date' : (c.t === 'datetime' ? 'datetime-local' : (c.t === 'email' ? 'email' : (c.t === 'tel' ? 'tel' : 'text'))));
     var extra = '';
@@ -676,6 +681,7 @@ function formValues(){
   ['LATITUD','LONGITUD','ALTITUD_MSNM','UBICACION_GPS'].forEach(function(k){
     var el = $('f_' + k); if (el && el.value) datos[k] = el.value;
   });
+  if (!datos.UBICACION_GPS && datos.LATITUD && datos.LONGITUD) datos.UBICACION_GPS = 'https://maps.google.com/?q=' + datos.LATITUD + ',' + datos.LONGITUD;
   return datos;
 }
 
@@ -693,6 +699,16 @@ document.addEventListener('change', function(e){
 /* ================== GPS ================== */
 document.addEventListener('click', function(e){
   if (e.target && e.target.id === 'btnGPS') capturarGPS();
+});
+document.addEventListener('input', function(e){
+  var t = e.target;
+  if (!t || ['f_LATITUD','f_LONGITUD','f_ALTITUD_MSNM'].indexOf(t.id) === -1) return;
+  var la = ($('f_LATITUD').value || '').trim(), lo = ($('f_LONGITUD').value || '').trim();
+  if (!la && !lo) return;
+  var pill = $('gpsPill');
+  if (pill){ pill.className = 'pill'; pill.textContent = 'Manual: ' + (la || '?') + ', ' + (lo || '?'); }
+  $('f_UBICACION_GPS').value = (la && lo) ? 'https://maps.google.com/?q=' + la + ',' + lo : '';
+  formTouched = true;
 });
 var gpsWatchId = null, gpsTimer = null;
 function capturarGPS(){
