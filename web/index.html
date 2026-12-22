@@ -112,6 +112,7 @@
       <div class="sub">Registro de campo · funciona sin internet y se sincroniza solo · <span id="appVer">v3</span></div>
     </div>
     <span class="chip info" id="syncChip">Iniciando…</span>
+    <button type="button" class="chip info" id="btnSalirTop" style="display:none;border:1px solid rgba(255,255,255,.25);cursor:pointer">Salir</button>
   </div>
 </header>
 <div class="net" id="netBar">📴 Sin conexión. Puedes seguir registrando: los datos y fotos quedan guardados en este dispositivo y se suben solos cuando vuelva internet.</div>
@@ -154,7 +155,7 @@
   <!-- ============ FORMULARIO ============ -->
   <section id="viewForm" class="view on">
     <div id="formBox"></div>
-    <div class="card">
+    <div class="card" id="cardFotos">
       <h2>Evidencias fotográficas</h2>
       <input type="file" id="fotoInput" accept="image/*" capture="environment" multiple hidden>
       <input type="file" id="fotoInputMulti" accept="image/*" multiple hidden>
@@ -301,6 +302,8 @@ var CFG = {api:'', pin:''};
 var USER = null;         // {email, codigo, nombre, rol} del usuario que entró
 var BOOT = {corregimientos:CORREG_DEFECTO.slice(), personal:[], cultivos:[], hoy:''};
 var FOTOS = [];          // fotos del formulario actual
+var EDIT_ID = null;      // ID del registro que se está editando (null = nuevo)
+var LISTA_ACTUAL = [];    // últimos registros cargados en la lista
 var GUARDANDO = false;
 var sincronizando = false;
 var formTouched = false;
@@ -414,7 +417,10 @@ async function solicitar(){
 function actualizarAdmin(){
   var esAdmin = !!(USER && USER.rol === 'ADMIN');
   $('tabAdmin').style.display = esAdmin ? '' : 'none';
-  if (!esAdmin && $('viewAdmin').classList.contains('on')) cambiarTab('form');
+  // un usuario normal solo ve Registrar y Registros
+  $('tabCfg').style.display = (USER && !esAdmin) ? 'none' : '';
+  $('btnSalirTop').style.display = USER ? '' : 'none';
+  if (!esAdmin && ($('viewAdmin').classList.contains('on') || $('viewCfg').classList.contains('on'))) cambiarTab('form');
 }
 async function cargarAdmin(){
   if (!USER || USER.rol !== 'ADMIN') return;
@@ -482,6 +488,9 @@ $('btnCambiarCodigo').addEventListener('click', async function(){
   $('cuentaMsg').textContent = '✅ Código cambiado. Úsalo la próxima vez que entres.';
 });
 $('btnSalir').addEventListener('click', function(){
+  if (confirm('¿Cerrar sesión en este dispositivo?')) { cerrarSesion(); cambiarTab('form'); }
+});
+$('btnSalirTop').addEventListener('click', function(){
   if (confirm('¿Cerrar sesión en este dispositivo?')) { cerrarSesion(); cambiarTab('form'); }
 });
 $('adminUsers').addEventListener('click', async function(e){
@@ -734,7 +743,7 @@ function nuevoIdFoto(idRegistro, i){
 /* ================== Guardar (offline-first) ================== */
 $('btnLimpiar').addEventListener('click', function(){
   if (!confirm('¿Limpiar el formulario? Se borrarán los datos y las fotos agregadas (no los registros ya guardados).')) return;
-  FOTOS = []; formTouched = false; renderForm(); refrescarDatalists(); renderFotos(); quitarBanner(); window.scrollTo(0, 0);
+  FOTOS = []; formTouched = false; salirModoEdicion(); renderForm(); refrescarDatalists(); renderFotos(); quitarBanner(); window.scrollTo(0, 0);
 });
 $('btnGuardar').addEventListener('click', guardar);
 
@@ -747,6 +756,21 @@ async function guardar(){
   if (faltan.length){ banner('err', 'Completa los campos obligatorios: <b>' + esc(faltan.join(', ')) + '</b>'); window.scrollTo(0, 0); return; }
   if (datos.CORREO_ELECTRONICO && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(datos.CORREO_ELECTRONICO)){ banner('err', 'El correo electrónico no es válido.'); return; }
   if (datos.EDAD && (Number(datos.EDAD) < 0 || Number(datos.EDAD) > 120)){ banner('err', 'Revisa la edad.'); return; }
+  if (EDIT_ID){
+    GUARDANDO = true; setGuardando(true);
+    try {
+      var idEditado = EDIT_ID;
+      var ed = await apiGet({action:'actualizar', idRegistro: idEditado, datos: JSON.stringify(datos)});
+      if (!ed || !ed.ok) throw new Error((ed && ed.error) || 'No se pudo actualizar');
+      salirModoEdicion(); renderForm(); refrescarDatalists();
+      banner('ok', '✅ Registro <b>' + esc(idEditado) + '</b> actualizado. ' + esc(ed.nota || ''));
+      await actualizarUI();
+      cambiarTab('list');
+    } catch(err){
+      banner('err', 'No se pudo actualizar: ' + esc(err.message || err));
+    } finally { GUARDANDO = false; setGuardando(false); }
+    return;
+  }
   if (!FOTOS.length){ banner('err', 'Adjunta al menos una foto de evidencia antes de guardar el registro.'); window.scrollTo(0, 0); return; }
 
   GUARDANDO = true; setGuardando(true);
@@ -907,6 +931,7 @@ async function cargarLista(){
 }
 
 function renderLista(regs){
+  LISTA_ACTUAL = regs;
   if (!regs.length){ $('listBox').innerHTML = '<div class="empty">' + (navigator.onLine ? 'Aún no hay registros.' : 'Sin conexión y todavía no hay registros guardados en este dispositivo.') + '</div>'; return; }
   var html = regs.map(function(r){
     var id = r.ID_REGISTRO || '';
@@ -920,6 +945,7 @@ function renderLista(regs){
     }).join('') + '</div>' +
     '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">' +
     '<button type="button" class="btn blue small" data-addfotos="' + esc(id) + '">📷 Agregar fotos</button>' +
+    (!pend ? '<button type="button" class="btn ghost small" data-edit="' + esc(id) + '">✏️ Editar</button>' : '') +
     (USER && USER.rol === 'ADMIN' ? '<button type="button" class="btn danger small" data-del="' + esc(id) + '">🗑️ Eliminar</button>' : '') +
     '<span class="pill' + (pend ? ' warn' : '') + '">' + (pend ? '⏳ Por subir a Google' : '☁️ En Google') + (nf ? ' · 📷 ' + nf : '') + '</span>' +
     (!pend && r.CARPETA_EVIDENCIAS ? '<a class="btn ghost small" href="' + esc(r.CARPETA_EVIDENCIAS) + '" target="_blank" rel="noopener">📁 Carpeta</a>' : '') +
@@ -932,9 +958,52 @@ function renderLista(regs){
   $('listBox').innerHTML = html;
 }
 
+/* ================== Editar un registro existente ================== */
+function salirModoEdicion(){
+  EDIT_ID = null;
+  $('btnGuardar').innerHTML = 'Guardar registro';
+  $('cardFotos').style.display = '';
+}
+function cargarEnFormulario(rec, id){
+  renderForm(); refrescarDatalists();
+  FOTOS = []; renderFotos();
+  EDIT_ID = id;
+  CAMPOS.forEach(function(c){
+    if (c.sec || c.k === '__GPS') return;
+    var el = document.querySelector('[data-k="' + c.k + '"]');
+    if (!el) return;
+    var v = rec[c.k]; v = v == null ? '' : String(v);
+    if (el.tagName === 'SELECT'){
+      if (v && !Array.from(el.options).some(function(o){ return o.value === v; })) el.add(new Option(v, v));
+      el.value = v;
+      el.dispatchEvent(new Event('change', {bubbles:true}));
+    } else {
+      el.value = v;
+    }
+  });
+  ['LATITUD','LONGITUD','ALTITUD_MSNM','UBICACION_GPS'].forEach(function(k){ var e = $('f_' + k); if (e) e.value = rec[k] == null ? '' : rec[k]; });
+  var pill = $('gpsPill');
+  if (pill){
+    if (rec.LATITUD || rec.UBICACION_GPS){ pill.className = 'pill ok'; pill.textContent = [rec.LATITUD, rec.LONGITUD].filter(Boolean).join(', ') + (rec.ALTITUD_MSNM ? ' · ' + rec.ALTITUD_MSNM + ' msnm' : ''); }
+    else { pill.className = 'pill'; pill.textContent = 'Sin ubicación'; }
+  }
+  $('cardFotos').style.display = 'none';
+  $('btnGuardar').innerHTML = '💾 Guardar cambios';
+  cambiarTab('form');
+  banner('info', '✏️ Editando el registro <b>' + esc(id) + '</b>. Al guardar quedará la nota de quién hizo el cambio.');
+  window.scrollTo(0, 0);
+}
+
 /* Agregar fotos a un registro existente (también offline) */
 var inputFotosLista = null;
 $('listBox').addEventListener('click', function(e){
+  var editBtn = e.target.closest('[data-edit]');
+  if (editBtn){
+    var idE = editBtn.dataset.edit;
+    var rec = (LISTA_ACTUAL || []).filter(function(x){ return x.ID_REGISTRO === idE; })[0];
+    if (rec) cargarEnFormulario(rec, idE);
+    return;
+  }
   var delBtn = e.target.closest('[data-del]');
   if (delBtn){
     var idDel = delBtn.dataset.del;

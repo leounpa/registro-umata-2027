@@ -94,6 +94,7 @@ function route_(action, d) {
       case 'listar':  return apiListar_(d.q);
       case 'estado':  return apiEstado_(d.tipo, d.ids);
       case 'guardar': return apiGuardar_(d.idRegistro, d.datos);
+      case 'actualizar': return apiActualizar_(d.idRegistro, d.datos, sesion);
       case 'foto':    return apiSubirFoto_(d.idRegistro, d.idFoto, d.mime, d.base64);
       case 'eliminar': return apiEliminar_(d.idRegistro, sesion);
       case 'cambiarCodigo': return apiCambiarCodigo_(d.codigoNuevo, sesion);
@@ -232,6 +233,42 @@ function apiGuardar_(idRegistro, datos) {
     });
     sh.appendRow(row);
     return { ok: true, id: idRegistro, existente: false };
+  } finally { lock.release(); }
+}
+
+/** Edita un registro existente y deja en OBSERVACIONES la nota de quién lo editó. */
+function apiActualizar_(idRegistro, datos, sesion) {
+  idRegistro = limpiar_(idRegistro || '');
+  if (!idRegistro) return { ok: false, error: 'Falta ID_REGISTRO' };
+  if (typeof datos === 'string') {
+    try { datos = JSON.parse(datos); } catch (e) { return { ok: false, error: 'Datos inválidos' }; }
+  }
+  datos = datos || {};
+  const lock = bloquear_();
+  if (!lock.ok) return lock;
+  try {
+    const sh = ensureSheet_(TABLE, HEADERS);
+    const headers = getHeaders_(sh);
+    const fila = buscarFila_(sh, headers, 'ID_REGISTRO', idRegistro);
+    if (!fila) return { ok: false, error: 'No existe el registro ' + idRegistro };
+    const actual = sh.getRange(fila, 1, 1, headers.length).getValues()[0];
+    const nota = '[Editado por ' + sesion.email + ' · ' + Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm') + ']';
+    const filaNueva = headers.map(function (h, i) {
+      if (h === 'ID_REGISTRO' || h === 'CARPETA_EVIDENCIAS') return actual[i];
+      var v = datos[h];
+      if (h === 'OBSERVACIONES') {
+        var obs = String(v == null ? '' : v).trim();
+        return (obs ? obs + '\n' : '') + nota;
+      }
+      if (v === undefined) return actual[i];
+      if (NUMERICOS.indexOf(h) !== -1 && v !== '') {
+        var n = Number(String(v).replace(',', '.'));
+        return isNaN(n) ? '' : n;
+      }
+      return v === '' ? '' : limpiar_(v);
+    });
+    sh.getRange(fila, 1, 1, headers.length).setValues([filaNueva]);
+    return { ok: true, id: idRegistro, nota: nota };
   } finally { lock.release(); }
 }
 
