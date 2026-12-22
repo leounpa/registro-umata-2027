@@ -200,6 +200,13 @@
       <div class="hint" style="margin-top:8px">La app intenta sincronizar sola al guardar, al abrir y cada vez que vuelve el internet. También puedes hacerlo aquí.</div>
     </div>
     <div class="card">
+      <h2>Acerca de</h2>
+      <div class="hint">REGISTRO UMATA 2027 · PWA offline-first. Guarda en este dispositivo (IndexedDB) y sube a Google Sheets (<code>REGISTRO_CAMPO</code>) y Google Drive (carpeta de evidencias) usando tu Web App de Apps Script.</div>
+    </div>
+  </section>
+  <!-- ============ ADMIN ============ -->
+  <section id="viewAdmin" class="view">
+    <div class="card">
       <h2>Mi cuenta</h2>
       <div id="miCuenta" style="font-size:13px;margin-bottom:10px"></div>
       <div class="field" style="margin-bottom:8px">
@@ -217,12 +224,6 @@
       <div id="cuentaMsg" class="hint" style="margin-top:8px"></div>
     </div>
     <div class="card">
-      <h2>Acerca de</h2>
-      <div class="hint">REGISTRO UMATA 2027 · PWA offline-first. Guarda en este dispositivo (IndexedDB) y sube a Google Sheets (<code>REGISTRO_CAMPO</code>) y Google Drive (carpeta de evidencias) usando tu Web App de Apps Script.</div>
-    </div>
-  <!-- ============ ADMIN ============ -->
-  <section id="viewAdmin" class="view">
-    <div class="card">
       <h2>Usuarios con acceso</h2>
       <div id="adminUsers"><div class="empty">Cargando…</div></div>
     </div>
@@ -235,6 +236,12 @@
       </div>
       <button type="button" class="btn blue" id="btnInvitar" style="margin-top:10px">✉️ Invitar y enviar correo</button>
       <div id="admMsg" class="hint" style="margin-top:8px"></div>
+    </div>
+    <div class="card">
+      <h2>Invitar administrador</h2>
+      <div class="field" style="margin-bottom:8px"><label for="admEmailAdmin">Correo del administrador</label><input id="admEmailAdmin" type="email" placeholder="correo@ejemplo.com"></div>
+      <button type="button" class="btn blue" id="btnInvitarAdmin">✉️ Invitar como administrador</button>
+      <div id="admMsgAdmin" class="hint" style="margin-top:8px"></div>
     </div>
   </section>
 </main>
@@ -427,26 +434,27 @@ async function cargarAdmin(){
     $('adminUsers').innerHTML = '<div class="banner err show">' + esc(e.message || e) + '</div>';
   }
 }
-async function invitar(){
-  var email = ($('admEmail').value || '').trim().toLowerCase();
-  if (!email) { $('admMsg').textContent = 'Escribe el correo a invitar.'; return; }
-  var b = $('btnInvitar'); b.disabled = true;
-  $('admMsg').textContent = 'Enviando invitación…';
+async function invitarUsuario(email, nombre, rol, msgId, btnId){
+  email = (email || '').trim().toLowerCase();
+  if (!email) { $(msgId).textContent = 'Escribe el correo a invitar.'; return; }
+  var b = $(btnId); b.disabled = true;
+  $(msgId).textContent = 'Enviando invitación…';
   try {
-    var r = await apiGet({action:'usuarioAgregar', nuevoEmail: email, nombre: $('admNombre').value, rol: $('admRol').value});
+    var r = await apiGet({action:'usuarioAgregar', nuevoEmail: email, nombre: nombre, rol: rol});
     if (!r || !r.ok) throw new Error((r && r.error) || 'Error');
-    $('admMsg').innerHTML = '✅ <b>' + esc(r.email) + '</b> autorizado' +
+    $(msgId).innerHTML = '✅ <b>' + esc(r.email) + '</b> autorizado como ' + esc(r.rol) +
       (r.invitacionEnviada ? '. Invitación enviada por correo.' : ' (no se pudo enviar el correo: ' + esc(r.emailError || '') + ').') +
       ' Código: <b>' + esc(r.codigo) + '</b>';
     $('admEmail').value = ''; $('admNombre').value = '';
     cargarAdmin();
-  } catch(e){ $('admMsg').textContent = e.message || String(e); }
+  } catch(e){ $(msgId).textContent = e.message || String(e); }
   finally { b.disabled = false; }
 }
+$('btnInvitar').addEventListener('click', function(){ invitarUsuario($('admEmail').value, $('admNombre').value, $('admRol').value, 'admMsg', 'btnInvitar'); });
+$('btnInvitarAdmin').addEventListener('click', function(){ invitarUsuario($('admEmailAdmin').value, '', 'ADMIN', 'admMsgAdmin', 'btnInvitarAdmin'); });
 $('btnLogin').addEventListener('click', entrar);
 $('loginCodigo').addEventListener('keydown', function(e){ if (e.key === 'Enter') entrar(); });
 $('btnSolicitar').addEventListener('click', solicitar);
-$('btnInvitar').addEventListener('click', invitar);
 function renderCuenta(){
   $('miCuenta').innerHTML = USER
     ? '<b>' + esc(USER.email) + '</b> · ' + esc(USER.nombre || '') + ' · ' + esc(USER.rol) + '<br><span class="hint">La sesión queda guardada en este dispositivo: al cerrar la app no tienes que volver a entrar.</span>'
