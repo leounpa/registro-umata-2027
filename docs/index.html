@@ -88,6 +88,17 @@
   @keyframes spin{to{transform:rotate(360deg)}}
   .badge{display:inline-block;font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;background:#fdf0d5;color:#7a5200;margin-left:6px;vertical-align:middle}
   .badge.ok{background:#e8f6ee;color:#175c37}
+  .overlay{position:fixed;inset:0;background:rgba(10,28,52,.62);z-index:100;display:flex;align-items:flex-start;justify-content:center;padding:30px 12px;overflow:auto}
+  .overlay.oculto{display:none}
+  .login-card{max-width:430px;width:100%;margin-top:20px}
+  .login-card h2{font-size:15px}
+  .login-card .field{margin-bottom:10px}
+  .user-row{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--borde);border-radius:10px;padding:9px 11px;margin-bottom:8px;font-size:13px;background:#fff}
+  .user-row .datos{min-width:0}
+  .user-row b{display:block;font-size:13px;word-break:break-all}
+  .user-row .rol{font-size:11px;color:var(--gris);display:block}
+  .user-row .cod{font-family:monospace;font-size:12px;letter-spacing:2px;color:var(--azul2);font-weight:700}
+  .user-row.inactivo{opacity:.55}
   @media (max-width:560px){ .grid{grid-template-columns:1fr} .hdrow{flex-wrap:wrap} }
 </style>
 </head>
@@ -107,6 +118,32 @@
   <button class="tab on" id="tabForm">Registrar</button>
   <button class="tab" id="tabList">Registros</button>
   <button class="tab" id="tabCfg">Ajustes</button>
+  <button class="tab" id="tabAdmin" style="display:none">Admin</button>
+</div>
+
+<div class="overlay oculto" id="loginOverlay">
+  <div class="card login-card">
+    <h2>Acceso a REGISTRO UMATA 2027</h2>
+    <div class="field">
+      <label for="loginEmail">Correo electrónico</label>
+      <input id="loginEmail" type="email" placeholder="correo@ejemplo.com" autocomplete="username">
+    </div>
+    <div class="field">
+      <label for="loginCodigo">Código de acceso</label>
+      <input id="loginCodigo" type="text" placeholder="Ej: A3K9MQ" autocomplete="one-time-code" style="text-transform:uppercase;letter-spacing:2px">
+    </div>
+    <button type="button" class="btn primary" id="btnLogin">Entrar</button>
+    <div class="hint" id="loginMsg" style="margin-top:8px">Ingresa con el correo autorizado y el código que te llegó por correo.</div>
+    <details style="margin-top:12px">
+      <summary style="cursor:pointer;font-size:13px;color:var(--azul2);font-weight:600">No tengo acceso: solicitar invitación</summary>
+      <div style="margin-top:8px">
+        <input id="solNombre" placeholder="Tu nombre" style="margin-bottom:6px">
+        <input id="solTelefono" placeholder="Teléfono" style="margin-bottom:6px">
+        <input id="solCorreg" placeholder="Corregimiento" style="margin-bottom:6px">
+        <button type="button" class="btn ghost small" id="btnSolicitar">Enviar solicitud al administrador</button>
+      </div>
+    </details>
+  </div>
 </div>
 
 <main>
@@ -166,6 +203,22 @@
       <h2>Acerca de</h2>
       <div class="hint">REGISTRO UMATA 2027 · PWA offline-first. Guarda en este dispositivo (IndexedDB) y sube a Google Sheets (<code>REGISTRO_CAMPO</code>) y Google Drive (carpeta de evidencias) usando tu Web App de Apps Script.</div>
     </div>
+  <!-- ============ ADMIN ============ -->
+  <section id="viewAdmin" class="view">
+    <div class="card">
+      <h2>Usuarios con acceso</h2>
+      <div id="adminUsers"><div class="empty">Cargando…</div></div>
+    </div>
+    <div class="card">
+      <h2>Invitar usuario</h2>
+      <div class="grid">
+        <div class="field full"><label for="admEmail">Correo electrónico</label><input id="admEmail" type="email" placeholder="correo@ejemplo.com"></div>
+        <div class="field full"><label for="admNombre">Nombre</label><input id="admNombre" placeholder="Nombre de la persona"></div>
+        <div class="field"><label for="admRol">Rol</label><select id="admRol"><option value="USUARIO">Usuario</option><option value="ADMIN">Administrador</option></select></div>
+      </div>
+      <button type="button" class="btn blue" id="btnInvitar" style="margin-top:10px">✉️ Invitar y enviar correo</button>
+      <div id="admMsg" class="hint" style="margin-top:8px"></div>
+    </div>
   </section>
 </main>
 
@@ -219,6 +272,7 @@ var CORREG_DEFECTO = ['SALADITO','LA_BUITRERA','VILLACARMELO','EL_HORMIGUERO','G
 
 /* ================== Estado global ================== */
 var CFG = {api:'', pin:''};
+var USER = null;         // {email, codigo, nombre, rol} del usuario que entró
 var BOOT = {corregimientos:CORREG_DEFECTO.slice(), personal:[], cultivos:[], hoy:''};
 var FOTOS = [];          // fotos del formulario actual
 var GUARDANDO = false;
@@ -282,13 +336,120 @@ function guardarCfg(){
   localStorage.setItem('umata_cfg', JSON.stringify(CFG));
 }
 
+/* ================== Acceso de usuarios ================== */
+function cargarUser(){ try { USER = JSON.parse(localStorage.getItem('umata_user') || 'null'); } catch(e){ USER = null; } }
+function guardarUser(u){ USER = u; try { localStorage.setItem('umata_user', u ? JSON.stringify(u) : ''); } catch(e){} }
+function mostrarLogin(msg){
+  $('loginOverlay').classList.remove('oculto');
+  $('loginMsg').textContent = msg || 'Ingresa con el correo autorizado y el código que te llegó por correo.';
+  if (USER && USER.email) $('loginEmail').value = USER.email;
+}
+function ocultarLogin(){ $('loginOverlay').classList.add('oculto'); }
+function cerrarSesion(msg){ guardarUser(null); actualizarAdmin(); mostrarLogin(msg); }
+
+async function entrar(){
+  var email = ($('loginEmail').value || '').trim().toLowerCase();
+  var codigo = ($('loginCodigo').value || '').trim();
+  if (!email || !codigo) { $('loginMsg').textContent = 'Escribe tu correo y tu código de acceso.'; return; }
+  var b = $('btnLogin'); b.disabled = true; b.innerHTML = '<span class="spinner"></span> Verificando…';
+  try {
+    var r = await apiGet({action:'acceso', email: email, codigo: codigo});
+    if (!r || !r.ok) throw new Error((r && r.error) || 'No se pudo verificar el acceso');
+    guardarUser({email: email, codigo: codigo, nombre: r.nombre, rol: r.rol});
+    ocultarLogin(); actualizarAdmin();
+    $('loginCodigo').value = '';
+    banner('ok', '👋 Bienvenido(a) <b>' + esc(r.nombre || email) + '</b>' + (r.rol === 'ADMIN' ? ' (administrador)' : '') + '.');
+    if (CFG.api && navigator.onLine) {
+      try {
+        var bo = await apiGet({action:'bootstrap'});
+        if (bo && bo.ok) {
+          BOOT = {corregimientos: bo.corregimientos || [], personal: bo.personal || [], cultivos: bo.cultivos || [], hoy: bo.hoy || hoyLocal()};
+          await dbPut('cache', {k:'boot', ts: Date.now(), data: BOOT});
+          if (!formTouched) { renderForm(); } refrescarDatalists();
+        }
+      } catch(e){}
+      sincronizar();
+    }
+  } catch(e){
+    $('loginMsg').textContent = e.message || String(e);
+  } finally { b.disabled = false; b.textContent = 'Entrar'; }
+}
+async function solicitar(){
+  var email = ($('loginEmail').value || '').trim().toLowerCase();
+  if (!email) { $('loginMsg').textContent = 'Escribe primero tu correo electrónico.'; return; }
+  var b = $('btnSolicitar'); b.disabled = true;
+  try {
+    var r = await apiGet({action:'solicitar', email: email, nombre: $('solNombre').value, telefono: $('solTelefono').value, corregimiento: $('solCorreg').value});
+    $('loginMsg').textContent = (r && r.ok) ? '✅ Solicitud enviada al administrador. Cuando te autorice te llegará la invitación por correo.' : ((r && r.error) || 'No se pudo enviar la solicitud');
+  } catch(e){ $('loginMsg').textContent = e.message || String(e); }
+  finally { b.disabled = false; }
+}
+
+/* ================== Panel de administrador ================== */
+function actualizarAdmin(){
+  var esAdmin = !!(USER && USER.rol === 'ADMIN');
+  $('tabAdmin').style.display = esAdmin ? '' : 'none';
+  if (!esAdmin && $('viewAdmin').classList.contains('on')) cambiarTab('form');
+}
+async function cargarAdmin(){
+  if (!USER || USER.rol !== 'ADMIN') return;
+  $('adminUsers').innerHTML = '<div class="empty">Cargando…</div>';
+  try {
+    var r = await apiGet({action:'usuarios'});
+    if (!r || !r.ok) throw new Error((r && r.error) || 'Error');
+    var us = r.usuarios || [];
+    $('adminUsers').innerHTML = us.map(function(u){
+      var esDueno = String(u.EMAIL).toLowerCase() === 'leounpa@gmail.com';
+      var activo = String(u.ESTADO).toUpperCase() === 'ACTIVO';
+      return '<div class="user-row' + (activo ? '' : ' inactivo') + '"><div class="datos"><b>' + esc(u.EMAIL) + '</b>' +
+        '<span class="rol">' + esc(u.NOMBRE || '') + ' · ' + esc(u.ROL) + ' · ' + esc(activo ? 'ACTIVO' : u.ESTADO) + '</span>' +
+        '<span class="cod">' + esc(u.CODIGO) + '</span></div>' +
+        (esDueno ? '<span class="pill ok">Dueño</span>' : '<button type="button" class="btn danger small" data-quitar="' + esc(u.EMAIL) + '">Quitar</button>') +
+        '</div>';
+    }).join('') || '<div class="empty">Sin usuarios.</div>';
+  } catch(e){
+    $('adminUsers').innerHTML = '<div class="banner err show">' + esc(e.message || e) + '</div>';
+  }
+}
+async function invitar(){
+  var email = ($('admEmail').value || '').trim().toLowerCase();
+  if (!email) { $('admMsg').textContent = 'Escribe el correo a invitar.'; return; }
+  var b = $('btnInvitar'); b.disabled = true;
+  $('admMsg').textContent = 'Enviando invitación…';
+  try {
+    var r = await apiGet({action:'usuarioAgregar', nuevoEmail: email, nombre: $('admNombre').value, rol: $('admRol').value});
+    if (!r || !r.ok) throw new Error((r && r.error) || 'Error');
+    $('admMsg').innerHTML = '✅ <b>' + esc(r.email) + '</b> autorizado' +
+      (r.invitacionEnviada ? '. Invitación enviada por correo.' : ' (no se pudo enviar el correo: ' + esc(r.emailError || '') + ').') +
+      ' Código: <b>' + esc(r.codigo) + '</b>';
+    $('admEmail').value = ''; $('admNombre').value = '';
+    cargarAdmin();
+  } catch(e){ $('admMsg').textContent = e.message || String(e); }
+  finally { b.disabled = false; }
+}
+$('btnLogin').addEventListener('click', entrar);
+$('loginCodigo').addEventListener('keydown', function(e){ if (e.key === 'Enter') entrar(); });
+$('btnSolicitar').addEventListener('click', solicitar);
+$('btnInvitar').addEventListener('click', invitar);
+$('adminUsers').addEventListener('click', async function(e){
+  var b = e.target.closest('[data-quitar]');
+  if (!b) return;
+  var email = b.dataset.quitar;
+  if (!confirm('¿Quitar el acceso a ' + email + '?')) return;
+  try {
+    var r = await apiGet({action:'usuarioEliminar', usuarioEmail: email});
+    if (!r || !r.ok) throw new Error((r && r.error) || 'Error');
+    cargarAdmin();
+  } catch(err){ alert(err.message || err); }
+});
+
 /* ================== API (JSONP para leer, no-cors POST para escribir) ================== */
 var cbSeq = 0;
 function apiGet(params){
   return new Promise(function(resolve, reject){
     if (!CFG.api) return reject(new Error('Falta configurar la URL de la API en Ajustes'));
     var cb = '__umataCb' + (++cbSeq) + '_' + Date.now();
-    params = Object.assign({pin: CFG.pin || ''}, params || {});
+    params = Object.assign({pin: CFG.pin || '', email: (USER || {}).email || '', codigo: (USER || {}).codigo || ''}, params || {});
     var qs = Object.keys(params).map(function(k){ return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]); }).join('&');
     var url = CFG.api + (CFG.api.indexOf('?') === -1 ? '?' : '&') + qs + '&callback=' + cb + '&_=' + Date.now();
     var s = document.createElement('script'); s.async = true; s.src = url;
@@ -300,14 +461,18 @@ function apiGet(params){
       try { delete window[cb]; } catch(e){ window[cb] = undefined; }
       if (s.parentNode) s.parentNode.removeChild(s);
     }
-    window[cb] = function(data){ limpiar(); resolve(data); };
+    window[cb] = function(data){
+      limpiar();
+      if (data && data.ok === false && /No autorizado/.test(String(data.error || ''))) cerrarSesion(String(data.error));
+      resolve(data);
+    };
     s.onerror = function(){ limpiar(); reject(new Error('Sin conexión con la API (revisa la URL o internet)')); };
     document.head.appendChild(s);
   });
 }
 function apiPost(body){
   if (!CFG.api) return Promise.reject(new Error('Falta configurar la URL de la API en Ajustes'));
-  var payload = Object.assign({pin: CFG.pin || ''}, body);
+  var payload = Object.assign({pin: CFG.pin || '', email: (USER || {}).email || '', codigo: (USER || {}).codigo || ''}, body);
   return fetch(CFG.api, {
     method:'POST', mode:'no-cors', redirect:'follow', cache:'no-store',
     headers:{'Content-Type':'text/plain;charset=utf-8'},
@@ -513,6 +678,7 @@ async function guardar(){
   if (GUARDANDO) return;
   quitarBanner();
   var datos = formValues();
+  datos._nFotos = FOTOS.length;
   var faltan = CAMPOS.filter(function(c){ return c.req && !datos[c.k]; }).map(function(c){ return c.l; });
   if (faltan.length){ banner('err', 'Completa los campos obligatorios: <b>' + esc(faltan.join(', ')) + '</b>'); window.scrollTo(0, 0); return; }
   if (datos.CORREO_ELECTRONICO && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(datos.CORREO_ELECTRONICO)){ banner('err', 'El correo electrónico no es válido.'); return; }
@@ -690,6 +856,7 @@ function renderLista(regs){
     }).join('') + '</div>' +
     '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">' +
     '<button type="button" class="btn blue small" data-addfotos="' + esc(id) + '">📷 Agregar fotos</button>' +
+    (USER && USER.rol === 'ADMIN' ? '<button type="button" class="btn danger small" data-del="' + esc(id) + '">🗑️ Eliminar</button>' : '') +
     '<span class="pill' + (pend ? ' warn' : '') + '">' + (pend ? '⏳ Por subir a Google' : '☁️ En Google') + (nf ? ' · 📷 ' + nf : '') + '</span>' +
     (!pend && r.CARPETA_EVIDENCIAS ? '<a class="btn ghost small" href="' + esc(r.CARPETA_EVIDENCIAS) + '" target="_blank" rel="noopener">📁 Carpeta</a>' : '') +
     '</div>';
@@ -704,6 +871,24 @@ function renderLista(regs){
 /* Agregar fotos a un registro existente (también offline) */
 var inputFotosLista = null;
 $('listBox').addEventListener('click', function(e){
+  var delBtn = e.target.closest('[data-del]');
+  if (delBtn){
+    var idDel = delBtn.dataset.del;
+    if (!confirm('¿Eliminar el registro ' + idDel + '? Se borran también sus fotos y su carpeta de Drive.')) return;
+    (async function(){
+      try {
+        try { await dbDel('registros', idDel); } catch(err){}
+        var fts = await dbAll('fotos');
+        for (var i = 0; i < fts.length; i++) if (fts[i].idRegistro === idDel) await dbDel('fotos', fts[i].idFoto);
+        var r = await apiGet({action:'eliminar', idRegistro: idDel});
+        if (!r || !r.ok) throw new Error((r && r.error) || 'Error');
+        banner('ok', '🗑️ Registro <b>' + esc(idDel) + '</b> eliminado (' + (r.fotosEliminadas || 0) + ' foto(s) y su carpeta).');
+      } catch(err){ banner('err', 'No se pudo eliminar: ' + esc(err.message || err)); }
+      await actualizarUI();
+      cargarLista();
+    })();
+    return;
+  }
   var b = e.target.closest('[data-addfotos]');
   if (!b) return;
   if (inputFotosLista && inputFotosLista.parentNode) inputFotosLista.parentNode.removeChild(inputFotosLista);
@@ -775,13 +960,15 @@ $('btnSync').addEventListener('click', async function(){
 $('tabForm').addEventListener('click', function(){ cambiarTab('form'); });
 $('tabList').addEventListener('click', function(){ cambiarTab('list'); });
 $('tabCfg').addEventListener('click', function(){ cambiarTab('cfg'); });
+$('tabAdmin').addEventListener('click', function(){ cambiarTab('admin'); });
 function cambiarTab(t){
-  ['form','list','cfg'].forEach(function(x){
+  ['form','list','cfg','admin'].forEach(function(x){
     $('tab' + x.charAt(0).toUpperCase() + x.slice(1)).classList.toggle('on', x === t);
     $('view' + x.charAt(0).toUpperCase() + x.slice(1)).classList.toggle('on', x === t);
   });
   $('barForm').style.display = t === 'form' ? 'flex' : 'none';
   if (t === 'list') cargarLista();
+  if (t === 'admin') cargarAdmin();
   if (t === 'cfg'){ $('cfgApi').value = CFG.api || ''; $('cfgPin').value = CFG.pin || ''; actualizarUI(); }
 }
 
@@ -806,6 +993,9 @@ setInterval(function(){
 /* ================== Inicio ================== */
 (async function init(){
   cargarCfg();
+  cargarUser();
+  actualizarAdmin();
+  if (!USER) mostrarLogin();
   actualizarRed();
   try {
     var c = await dbGet('cache', 'boot');
@@ -817,7 +1007,7 @@ setInterval(function(){
     navigator.serviceWorker.register('sw.js').catch(function(){});
   }
   await actualizarUI();
-  if (CFG.api && navigator.onLine){
+  if (USER && CFG.api && navigator.onLine){
     try {
       var b = await apiGet({action:'bootstrap'});
       if (b && b.ok){

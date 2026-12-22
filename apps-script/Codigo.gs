@@ -27,9 +27,12 @@ const HEADERS = ['ID_REGISTRO','CORREGIMIENTO','EDAD','NOMBRE_COMPLETO','IDENTIF
   'OBSERVACIONES','CARPETA_EVIDENCIAS'];
 
 const PHOTO_HEADERS = ['ID_FOTO', 'ID_REGISTRO', 'FOTO'];
+const USERS_TABLE   = 'USUARIOS_APP';
+const USER_HEADERS  = ['EMAIL', 'NOMBRE', 'ROL', 'CODIGO', 'ESTADO', 'CREADO'];
+const OWNER_EMAIL   = 'leounpa@gmail.com'; // correo dueño de la app
 const NUMERICOS = ['EDAD','AREA_PREDIO','LATITUD','LONGITUD','ALTITUD_MSNM','PUNTAJE'];
 const REQUERIDOS = ['CORREGIMIENTO','NOMBRE_COMPLETO','IDENTIFICACION_CC'];
-const NO_CORREGIMIENTOS = ['REGISTRO_CAMPO','EVIDENCIAS_FOTOS','CONSOLIDADO_GENERAL','SELECCIONADOS_TOP'];
+const NO_CORREGIMIENTOS = ['REGISTRO_CAMPO','EVIDENCIAS_FOTOS','CONSOLIDADO_GENERAL','SELECCIONADOS_TOP','USUARIOS_APP'];
 const CORREGIMIENTOS_DEFECTO = ['SALADITO','LA_BUITRERA','VILLACARMELO','EL_HORMIGUERO','GOLONDRINAS',
   'LA_PAZ','MONTEBELLO','PICHINDE','NAVARRO','LA_ELVIRA','LA_LEONERA','FELIDIA','LOS_ANDES',
   'LA_CASTILLA','PANCE'];
@@ -66,13 +69,25 @@ function responder_(obj, callback) {
 function route_(action, d) {
   try {
     checkPin_(d.pin);
+    // Acciones públicas (no requieren sesión)
     switch (action) {
-      case 'ping':    return { ok: true, version: '2.0', ts: Date.now() };
+      case 'ping':   return { ok: true, version: '2.1', ts: Date.now() };
+      case 'acceso': return apiAcceso_(d.email, d.codigo);
+      case 'solicitar': return apiSolicitar_(d.email, d.nombre, d.telefono, d.corregimiento);
+      default: break;
+    }
+    // Requieren usuario autorizado
+    const sesion = apiSesion_(d.email, d.codigo);
+    switch (action) {
       case 'bootstrap': return apiBootstrap_();
       case 'listar':  return apiListar_(d.q);
       case 'estado':  return apiEstado_(d.tipo, d.ids);
       case 'guardar': return apiGuardar_(d.idRegistro, d.datos);
       case 'foto':    return apiSubirFoto_(d.idRegistro, d.idFoto, d.mime, d.base64);
+      case 'eliminar': return apiEliminar_(d.idRegistro, sesion);
+      case 'usuarios': return apiUsuariosListar_(sesion);
+      case 'usuarioAgregar': return apiUsuarioAgregar_(d.nuevoEmail, d.nombre, d.rol, sesion);
+      case 'usuarioEliminar': return apiUsuarioEliminar_(d.usuarioEmail, sesion);
       default:        return { ok: false, error: 'Acción desconocida: ' + action };
     }
   } catch (err) {
@@ -171,6 +186,7 @@ function apiGuardar_(idRegistro, datos) {
   idRegistro = limpiar_(idRegistro || datos.ID_REGISTRO || '');
   if (!idRegistro) return { ok: false, error: 'Falta ID_REGISTRO' };
   if (!/^[A-Za-z0-9_\-\.]{3,60}$/.test(idRegistro)) return { ok: false, error: 'ID_REGISTRO inválido' };
+  if (!(Number(datos._nFotos || 0) >= 1)) return { ok: false, error: 'El registro debe incluir al menos una foto de evidencia' };
 
   const lock = bloquear_();
   if (!lock.ok) return lock;
@@ -243,6 +259,171 @@ function apiSubirFoto_(idRegistro, idFoto, mime, base64) {
       sh.getRange(fila, headers.indexOf('CARPETA_EVIDENCIAS') + 1).setValue(folder.getUrl());
     }
     return { ok: true, idFoto: idFoto, url: url, carpeta: folder.getUrl(), existente: false };
+  } finally { lock.release(); }
+}
+
+/* ============================ Usuarios y acceso ============================ */
+
+/** Devuelve la sesión del usuario o lanza error si no está autorizado. */
+function apiSesion_(email, codigo) {
+  email = String(email == null ? '' : email).trim().toLowerCase();
+  codigo = String(codigo == null ? '' : codigo).trim();
+  if (!email) throw new Error('No autorizado: falta el correo.');
+  const sh = ensureSheet_(USERS_TABLE, USER_HEADERS);
+  ensureOwner_(sh);
+  const headers = getHeaders_(sh);
+  const fila = buscarFila_(sh, headers, 'EMAIL', email);
+  if (!fila) throw new Error('No autorizado: ' + email + ' no tiene acceso. Pide una invitación al administrador.');
+  const u = leerFila_(sh, headers, fila);
+  if (String(u.ESTADO || '').toUpperCase() !== 'ACTIVO') throw new Error('No autorizado: el acceso de ' + email + ' está inactivo.');
+  if (String(u.CODIGO || '').trim() !== codigo) throw new Error('No autorizado: el código es incorrecto.');
+  return { email: email, nombre: String(u.NOMBRE || email), rol: String(u.ROL || 'USUARIO').toUpperCase() };
+}
+
+/** Crea la fila del dueño de la app si no existe (con código enviado por correo). */
+function ensureOwner_(sh) {
+  const headers = getHeaders_(sh);
+  if (buscarFila_(sh, headers, 'EMAIL', OWNER_EMAIL)) return;
+  const codigo = codigoAleatorio_();
+  sh.appendRow([OWNER_EMAIL, 'Administrador', 'ADMIN', codigo, 'ACTIVO', new Date()]);
+  try {
+    MailApp.sendEmail(OWNER_EMAIL, 'REGISTRO UMATA 2027 · tu código de administrador',
+      'Hola,\n\nTu código de acceso como administrador de REGISTRO UMATA 2027 es: ' + codigo +
+      '\n\nPuedes verlo o cambiarlo en la pestaña ' + USERS_TABLE + ' del Google Sheet.');
+  } catch (e) { /* si falla el correo, el código queda en el Sheet */ }
+}
+
+function codigoAleatorio_() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let c = '';
+  for (let i = 0; i < 6; i++) c += chars.charAt(Math.floor(Math.random() * chars.length));
+  return c;
+}
+
+/** Login: valida correo + código y devuelve el rol. */
+function apiAcceso_(email, codigo) {
+  const s = apiSesion_(email, codigo);
+  return { ok: true, email: s.email, nombre: s.nombre, rol: s.rol };
+}
+
+/** Solicitud de acceso: avisa al administrador por correo (no da acceso por sí sola). */
+function apiSolicitar_(email, nombre, telefono, corregimiento) {
+  email = String(email == null ? '' : email).trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, error: 'Correo inválido' };
+  const destino = OWNER_EMAIL;
+  const asunto = 'Solicitud de acceso · REGISTRO UMATA 2027';
+  const cuerpo = [
+    'Solicitud de acceso a la aplicación REGISTRO UMATA 2027:',
+    '',
+    'Correo: ' + email,
+    'Nombre: ' + limpiar_(nombre || ''),
+    'Teléfono: ' + limpiar_(telefono || ''),
+    'Corregimiento: ' + limpiar_(corregimiento || ''),
+    '',
+    'Entra a la app como administrador → pestaña Admin → Invitar para darle acceso.'
+  ].join('\n');
+  try { MailApp.sendEmail(destino, asunto, cuerpo); }
+  catch (e) { return { ok: false, error: 'No se pudo enviar la solicitud: ' + e }; }
+  return { ok: true, enviado: true };
+}
+
+function apiUsuariosListar_(sesion) {
+  if (sesion.rol !== 'ADMIN') return { ok: false, error: 'Solo el administrador puede ver los usuarios' };
+  const sh = ensureSheet_(USERS_TABLE, USER_HEADERS);
+  ensureOwner_(sh);
+  const headers = getHeaders_(sh);
+  const last = sh.getLastRow();
+  const usuarios = [];
+  if (last >= 2) {
+    const vals = sh.getRange(2, 1, last - 1, headers.length).getValues();
+    vals.forEach(function (r) {
+      const o = {};
+      headers.forEach(function (h, i) { o[h] = r[i]; });
+      if (o.EMAIL) usuarios.push({ EMAIL: String(o.EMAIL), NOMBRE: String(o.NOMBRE || ''), ROL: String(o.ROL || 'USUARIO'), CODIGO: String(o.CODIGO || ''), ESTADO: String(o.ESTADO || '') });
+    });
+  }
+  return { ok: true, usuarios: usuarios };
+}
+
+function apiUsuarioAgregar_(email, nombre, rol, sesion) {
+  if (sesion.rol !== 'ADMIN') return { ok: false, error: 'Solo el administrador puede invitar usuarios' };
+  email = String(email == null ? '' : email).trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, error: 'Correo inválido' };
+  rol = String(rol || '').toUpperCase() === 'ADMIN' ? 'ADMIN' : 'USUARIO';
+  nombre = limpiar_(nombre || '');
+  const sh = ensureSheet_(USERS_TABLE, USER_HEADERS);
+  const headers = getHeaders_(sh);
+  const fila = buscarFila_(sh, headers, 'EMAIL', email);
+  const codigo = codigoAleatorio_();
+  if (fila) {
+    sh.getRange(fila, headers.indexOf('CODIGO') + 1).setValue(codigo);
+    sh.getRange(fila, headers.indexOf('ESTADO') + 1).setValue('ACTIVO');
+    if (headers.indexOf('ROL') !== -1) sh.getRange(fila, headers.indexOf('ROL') + 1).setValue(rol);
+    if (headers.indexOf('NOMBRE') !== -1 && nombre) sh.getRange(fila, headers.indexOf('NOMBRE') + 1).setValue(nombre);
+  } else {
+    sh.appendRow([email, nombre, rol, codigo, 'ACTIVO', new Date()]);
+  }
+  const url = 'https://leounpa.github.io/registro-umata-2027/';
+  let invitacionEnviada = true, emailError = '';
+  try {
+    MailApp.sendEmail({
+      to: email,
+      subject: 'Invitación a REGISTRO UMATA 2027',
+      htmlBody: '<div style="font-family:Arial,sans-serif;font-size:14px">' +
+        '<h2 style="color:#124b8c">REGISTRO UMATA 2027</h2>' +
+        '<p>Hola' + (nombre ? ' <b>' + nombre + '</b>' : '') + ', te invitaron a usar la aplicación de registro en campo de la UMATA.</p>' +
+        '<p><b>Enlace:</b> <a href="' + url + '">' + url + '</a></p>' +
+        '<p><b>Tu correo:</b> ' + email + '<br><b>Tu código de acceso:</b> <span style="font-size:20px;letter-spacing:3px;font-weight:bold">' + codigo + '</span></p>' +
+        '<p>Ingresa el correo y el código una sola vez en el celular. No compartas el código.</p>' +
+        '</div>'
+    });
+  } catch (e) { invitacionEnviada = false; emailError = String((e && e.message) || e); }
+  return { ok: true, email: email, rol: rol, codigo: codigo, invitacionEnviada: invitacionEnviada, emailError: emailError };
+}
+
+function apiUsuarioEliminar_(email, sesion) {
+  if (sesion.rol !== 'ADMIN') return { ok: false, error: 'Solo el administrador puede quitar accesos' };
+  email = String(email == null ? '' : email).trim().toLowerCase();
+  if (!email) return { ok: false, error: 'Falta el correo' };
+  if (email === String(OWNER_EMAIL).toLowerCase()) return { ok: false, error: 'No se puede quitar el acceso del dueño de la app' };
+  const sh = ensureSheet_(USERS_TABLE, USER_HEADERS);
+  const headers = getHeaders_(sh);
+  const fila = buscarFila_(sh, headers, 'EMAIL', email);
+  if (!fila) return { ok: false, error: 'Ese correo no está en la lista' };
+  sh.getRange(fila, headers.indexOf('ESTADO') + 1).setValue('INACTIVO');
+  return { ok: true, email: email };
+}
+
+/** Elimina un registro (fila, fotos y carpeta de Drive). Solo administrador. */
+function apiEliminar_(idRegistro, sesion) {
+  if (sesion.rol !== 'ADMIN') return { ok: false, error: 'Solo el administrador puede eliminar registros' };
+  idRegistro = limpiar_(idRegistro || '');
+  if (!idRegistro) return { ok: false, error: 'Falta ID_REGISTRO' };
+  const lock = bloquear_();
+  if (!lock.ok) return lock;
+  try {
+    const sh = ensureSheet_(TABLE, HEADERS);
+    const headers = getHeaders_(sh);
+    const fila = buscarFila_(sh, headers, 'ID_REGISTRO', idRegistro);
+    let carpeta = '';
+    if (fila) {
+      const datos = leerFila_(sh, headers, fila);
+      carpeta = String(datos.CARPETA_EVIDENCIAS || '');
+      sh.deleteRow(fila);
+    }
+    // filas de fotos del registro
+    const ph = ensureSheet_(PHOTOS_TABLE, PHOTO_HEADERS);
+    let fotos = 0;
+    for (let k = ph.getLastRow(); k >= 2; k--) {
+      if (String(ph.getRange(k, 2).getValue()).trim() === idRegistro) { ph.deleteRow(k); fotos++; }
+    }
+    // carpeta de evidencias a la papelera
+    let carpetaBorrada = false;
+    const mid = carpeta.match(/folders\/([A-Za-z0-9_-]+)/);
+    if (mid) {
+      try { DriveApp.getFolderById(mid[1]).setTrashed(true); carpetaBorrada = true; } catch (e) { /* ya no existe */ }
+    }
+    return { ok: true, id: idRegistro, filaEliminada: !!fila, fotosEliminadas: fotos, carpetaBorrada: carpetaBorrada };
   } finally { lock.release(); }
 }
 
