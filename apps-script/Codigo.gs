@@ -28,7 +28,7 @@ const HEADERS = ['ID_REGISTRO','CORREGIMIENTO','EDAD','NOMBRE_COMPLETO','IDENTIF
 
 const PHOTO_HEADERS = ['ID_FOTO', 'ID_REGISTRO', 'FOTO'];
 const USERS_TABLE   = 'USUARIOS_APP';
-const USER_HEADERS  = ['EMAIL', 'NOMBRE', 'ROL', 'CODIGO', 'ESTADO', 'CREADO'];
+const USER_HEADERS  = ['EMAIL', 'NOMBRE', 'CARGO', 'ROL', 'CODIGO', 'ESTADO', 'CREADO'];
 const OWNER_EMAIL   = 'leounpa@gmail.com'; // correo dueño de la app
 const APP_URL       = 'https://leounpa.github.io/registro-umata-2027/'; // enlace público de la PWA
 const NUMERICOS = ['EDAD','AREA_PREDIO','LATITUD','LONGITUD','ALTITUD_MSNM','PUNTAJE'];
@@ -51,6 +51,7 @@ function doGet(e) {
     nuevoEmail: p.nuevoEmail || '',
     usuarioEmail: p.usuarioEmail || '',
     rol: p.rol || '',
+    cargo: p.cargo || '',
     estado: p.estado || '',
     idRegistro: p.idRegistro || '',
     datos: p.datos || '',
@@ -101,7 +102,7 @@ function route_(action, d) {
       case 'eliminar': return apiEliminar_(d.idRegistro, sesion);
       case 'cambiarCodigo': return apiCambiarCodigo_(d.codigoNuevo, sesion);
       case 'usuarios': return apiUsuariosListar_(sesion);
-      case 'usuarioAgregar': return apiUsuarioAgregar_(d.nuevoEmail, d.nombre, d.rol, sesion);
+      case 'usuarioAgregar': return apiUsuarioAgregar_(d.nuevoEmail, d.nombre, d.rol, d.cargo, sesion);
       case 'usuarioEliminar': return apiUsuarioEliminar_(d.usuarioEmail, sesion);
       case 'usuarioActualizar': return apiUsuarioActualizar_(d.usuarioEmail, d.estado, d.rol, sesion);
       case 'usuarioBorrar': return apiUsuarioBorrar_(d.usuarioEmail, sesion);
@@ -318,12 +319,34 @@ function apiSubirFoto_(idRegistro, idFoto, mime, base64) {
 
 /* ============================ Usuarios y acceso ============================ */
 
+/** Abre la pestaña de usuarios y le agrega la columna CARGO si falta (migración). */
+function ensureUsers_() {
+  const sh = ensureSheet_(USERS_TABLE, USER_HEADERS);
+  const headers = getHeaders_(sh);
+  if (headers.indexOf('CARGO') === -1) {
+    const pos = headers.indexOf('NOMBRE') !== -1 ? headers.indexOf('NOMBRE') + 2 : headers.length + 1;
+    sh.insertColumnBefore(pos);
+    sh.getRange(1, pos).setValue('CARGO');
+    const h2 = getHeaders_(sh);
+    const filaDueno = buscarFila_(sh, h2, 'EMAIL', OWNER_EMAIL);
+    const colCargo = h2.indexOf('CARGO') + 1;
+    if (filaDueno && colCargo && !sh.getRange(filaDueno, colCargo).getValue()) sh.getRange(filaDueno, colCargo).setValue('JEFE');
+  }
+  return sh;
+}
+
+/** Arma la fila de usuario en el orden real de columnas de la hoja. */
+function filaUsuario_(sh, obj) {
+  const headers = getHeaders_(sh);
+  return headers.map(function (h) { return obj[h] != null ? obj[h] : ''; });
+}
+
 /** Devuelve la sesión del usuario o lanza error si no está autorizado. */
 function apiSesion_(email, codigo) {
   email = String(email == null ? '' : email).trim().toLowerCase();
   codigo = String(codigo == null ? '' : codigo).trim();
   if (!email) throw new Error('No autorizado: falta el correo.');
-  const sh = ensureSheet_(USERS_TABLE, USER_HEADERS);
+  const sh = ensureUsers_();
   ensureOwner_(sh);
   const headers = getHeaders_(sh);
   const fila = buscarFila_(sh, headers, 'EMAIL', email);
@@ -331,7 +354,7 @@ function apiSesion_(email, codigo) {
   const u = leerFila_(sh, headers, fila);
   if (String(u.ESTADO || '').toUpperCase() !== 'ACTIVO') throw new Error('No autorizado: el acceso de ' + email + ' está inactivo.');
   if (String(u.CODIGO || '').trim() !== codigo) throw new Error('No autorizado: el código es incorrecto.');
-  return { email: email, nombre: String(u.NOMBRE || email), rol: String(u.ROL || 'USUARIO').toUpperCase() };
+  return { email: email, nombre: String(u.NOMBRE || email), cargo: String(u.CARGO || ''), rol: String(u.ROL || 'USUARIO').toUpperCase() };
 }
 
 /** Crea la fila del dueño de la app si no existe (con código enviado por correo). */
@@ -339,7 +362,7 @@ function ensureOwner_(sh) {
   const headers = getHeaders_(sh);
   if (buscarFila_(sh, headers, 'EMAIL', OWNER_EMAIL)) return;
   const codigo = codigoAleatorio_();
-  sh.appendRow([OWNER_EMAIL, 'Administrador', 'ADMIN', codigo, 'ACTIVO', new Date()]);
+  sh.appendRow(filaUsuario_(sh, { EMAIL: OWNER_EMAIL, NOMBRE: 'Administrador', CARGO: 'JEFE', ROL: 'ADMIN', CODIGO: codigo, ESTADO: 'ACTIVO', CREADO: new Date() }));
   try {
     MailApp.sendEmail(OWNER_EMAIL, 'REGISTRO UMATA · tu código de administrador',
       'Hola,\n\nTu código de acceso como administrador de REGISTRO UMATA es: ' + codigo +
@@ -357,7 +380,7 @@ function codigoAleatorio_() {
 /** Login: valida correo + código y devuelve el rol. */
 function apiAcceso_(email, codigo) {
   const s = apiSesion_(email, codigo);
-  return { ok: true, email: s.email, nombre: s.nombre, rol: s.rol };
+  return { ok: true, email: s.email, nombre: s.nombre, cargo: s.cargo, rol: s.rol };
 }
 
 /** Solicitud de acceso: avisa al administrador por correo (no da acceso por sí sola). */
@@ -383,7 +406,7 @@ function apiSolicitar_(email, nombre, telefono, corregimiento) {
 
 function apiUsuariosListar_(sesion) {
   if (sesion.rol !== 'ADMIN') return { ok: false, error: 'Solo el administrador puede ver los usuarios' };
-  const sh = ensureSheet_(USERS_TABLE, USER_HEADERS);
+  const sh = ensureUsers_();
   ensureOwner_(sh);
   const headers = getHeaders_(sh);
   const last = sh.getLastRow();
@@ -393,19 +416,20 @@ function apiUsuariosListar_(sesion) {
     vals.forEach(function (r) {
       const o = {};
       headers.forEach(function (h, i) { o[h] = r[i]; });
-      if (o.EMAIL) usuarios.push({ EMAIL: String(o.EMAIL), NOMBRE: String(o.NOMBRE || ''), ROL: String(o.ROL || 'USUARIO'), CODIGO: String(o.CODIGO || ''), ESTADO: String(o.ESTADO || '') });
+      if (o.EMAIL) usuarios.push({ EMAIL: String(o.EMAIL), NOMBRE: String(o.NOMBRE || ''), CARGO: String(o.CARGO || ''), ROL: String(o.ROL || 'USUARIO'), CODIGO: String(o.CODIGO || ''), ESTADO: String(o.ESTADO || '') });
     });
   }
   return { ok: true, usuarios: usuarios };
 }
 
-function apiUsuarioAgregar_(email, nombre, rol, sesion) {
+function apiUsuarioAgregar_(email, nombre, rol, cargo, sesion) {
   if (sesion.rol !== 'ADMIN') return { ok: false, error: 'Solo el administrador puede invitar usuarios' };
   email = String(email == null ? '' : email).trim().toLowerCase();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, error: 'Correo inválido' };
   rol = String(rol || '').toUpperCase() === 'ADMIN' ? 'ADMIN' : 'USUARIO';
+  cargo = limpiar_(cargo || '');
   nombre = limpiar_(nombre || '');
-  const sh = ensureSheet_(USERS_TABLE, USER_HEADERS);
+  const sh = ensureUsers_();
   const headers = getHeaders_(sh);
   const fila = buscarFila_(sh, headers, 'EMAIL', email);
   const codigo = codigoAleatorio_();
@@ -414,8 +438,9 @@ function apiUsuarioAgregar_(email, nombre, rol, sesion) {
     sh.getRange(fila, headers.indexOf('ESTADO') + 1).setValue('ACTIVO');
     if (headers.indexOf('ROL') !== -1) sh.getRange(fila, headers.indexOf('ROL') + 1).setValue(rol);
     if (headers.indexOf('NOMBRE') !== -1 && nombre) sh.getRange(fila, headers.indexOf('NOMBRE') + 1).setValue(nombre);
+    if (headers.indexOf('CARGO') !== -1 && cargo) sh.getRange(fila, headers.indexOf('CARGO') + 1).setValue(cargo);
   } else {
-    sh.appendRow([email, nombre, rol, codigo, 'ACTIVO', new Date()]);
+    sh.appendRow(filaUsuario_(sh, { EMAIL: email, NOMBRE: nombre, CARGO: cargo, ROL: rol, CODIGO: codigo, ESTADO: 'ACTIVO', CREADO: new Date() }));
   }
   const url = APP_URL;
   let invitacionEnviada = true, emailError = '';
@@ -440,7 +465,7 @@ function apiUsuarioEliminar_(email, sesion) {
   email = String(email == null ? '' : email).trim().toLowerCase();
   if (!email) return { ok: false, error: 'Falta el correo' };
   if (email === String(OWNER_EMAIL).toLowerCase()) return { ok: false, error: 'No se puede quitar el acceso del dueño de la app' };
-  const sh = ensureSheet_(USERS_TABLE, USER_HEADERS);
+  const sh = ensureUsers_();
   const headers = getHeaders_(sh);
   const fila = buscarFila_(sh, headers, 'EMAIL', email);
   if (!fila) return { ok: false, error: 'Ese correo no está en la lista' };
@@ -454,7 +479,7 @@ function apiUsuarioActualizar_(email, estado, rol, sesion) {
   email = String(email == null ? '' : email).trim().toLowerCase();
   if (!email) return { ok: false, error: 'Falta el correo' };
   if (email === String(OWNER_EMAIL).toLowerCase()) return { ok: false, error: 'No se puede cambiar el acceso del dueño de la app' };
-  const sh = ensureSheet_(USERS_TABLE, USER_HEADERS);
+  const sh = ensureUsers_();
   const headers = getHeaders_(sh);
   const fila = buscarFila_(sh, headers, 'EMAIL', email);
   if (!fila) return { ok: false, error: 'Ese correo no está en la lista' };
@@ -473,7 +498,7 @@ function apiUsuarioBorrar_(email, sesion) {
   email = String(email == null ? '' : email).trim().toLowerCase();
   if (!email) return { ok: false, error: 'Falta el correo' };
   if (email === String(OWNER_EMAIL).toLowerCase()) return { ok: false, error: 'No se puede eliminar al dueño de la app' };
-  const sh = ensureSheet_(USERS_TABLE, USER_HEADERS);
+  const sh = ensureUsers_();
   const headers = getHeaders_(sh);
   const fila = buscarFila_(sh, headers, 'EMAIL', email);
   if (!fila) return { ok: false, error: 'Ese correo no está en la lista' };
@@ -485,7 +510,7 @@ function apiUsuarioBorrar_(email, sesion) {
 function apiCambiarCodigo_(codigoNuevo, sesion) {
   codigoNuevo = String(codigoNuevo == null ? '' : codigoNuevo).trim().toUpperCase();
   if (!/^[A-Z0-9]{4,12}$/.test(codigoNuevo)) return { ok: false, error: 'El código debe tener entre 4 y 12 letras o números' };
-  const sh = ensureSheet_(USERS_TABLE, USER_HEADERS);
+  const sh = ensureUsers_();
   const headers = getHeaders_(sh);
   const fila = buscarFila_(sh, headers, 'EMAIL', sesion.email);
   if (!fila) return { ok: false, error: 'No se encontró tu usuario' };

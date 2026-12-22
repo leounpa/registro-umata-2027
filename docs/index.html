@@ -126,6 +126,7 @@ textarea{min-height:84px;resize:vertical}
       </div>
     </div>
     <div class="hdActions">
+      <span class="chip info" id="userChip" style="display:none"></span>
       <span class="chip info" id="syncChip">Iniciando…</span>
       <button type="button" class="chip btn-chip" id="btnLoginTop">Iniciar sesión</button>
       <button type="button" class="chip btn-chip" id="btnSalirTop" style="display:none">Salir</button>
@@ -257,6 +258,7 @@ textarea{min-height:84px;resize:vertical}
         <div class="field full"><label for="admEmail">Correo electrónico</label><input id="admEmail" type="email" placeholder="correo@ejemplo.com"></div>
         <div class="field full"><label for="admNombre">Nombre</label><input id="admNombre" placeholder="Nombre de la persona"></div>
         <div class="field"><label for="admRol">Rol</label><select id="admRol"><option value="USUARIO">Usuario</option><option value="ADMIN">Administrador</option></select></div>
+        <div class="field"><label for="admCargo">Cargo</label><select id="admCargo"><option value="">Seleccionar…</option><option value="JEFE">Jefe</option><option value="COORDINADOR">Coordinador</option><option value="GESTOR">Gestor</option><option value="POLÍTICAS PÚBLICAS">Políticas públicas</option><option value="EXTENSIONISTA">Extensionista</option></select></div>
       </div>
       <button type="button" class="btn blue" id="btnInvitar" style="margin-top:10px">✉️ Invitar y enviar correo</button>
       <div id="admMsg" class="hint" style="margin-top:8px"></div>
@@ -264,6 +266,7 @@ textarea{min-height:84px;resize:vertical}
     <div class="card">
       <h2>Invitar administrador</h2>
       <div class="field" style="margin-bottom:8px"><label for="admEmailAdmin">Correo del administrador</label><input id="admEmailAdmin" type="email" placeholder="correo@ejemplo.com"></div>
+      <div class="field" style="margin-bottom:8px"><label for="admCargoAdmin">Cargo</label><select id="admCargoAdmin"><option value="">Seleccionar…</option><option value="JEFE">Jefe</option><option value="COORDINADOR">Coordinador</option><option value="GESTOR">Gestor</option><option value="POLÍTICAS PÚBLICAS">Políticas públicas</option><option value="EXTENSIONISTA">Extensionista</option></select></div>
       <button type="button" class="btn blue" id="btnInvitarAdmin">✉️ Invitar como administrador</button>
       <div id="admMsgAdmin" class="hint" style="margin-top:8px"></div>
     </div>
@@ -293,10 +296,10 @@ var CAMPOS = [
   {k:'GENERO', l:'Género', t:'select', opts:['','F','M']},
   {k:'TELEFONO', l:'Teléfono', t:'tel', ph:'Celular / fijo'},
   {k:'CORREO_ELECTRONICO', l:'Correo electrónico', t:'email', ph:'correo@ejemplo.com'},
-  {k:'AFRO', l:'¿Se reconoce afro?', t:'select', opts:['','SI','NO']},
+  {k:'AFRO', l:'Grupo étnico', t:'select', opts:['','Indígena','Rom (gitano)','Raizal del archipiélago de San Andrés y Providencia','Palenquero de San Basilio','Negro, mulato, afrocolombiano o afrodescendiente','Ningún grupo étnico']},
   {k:'PERTENECE_ASOCIACION', l:'¿Pertenece a asociación?', t:'select', opts:['','SI','NO']},
   {k:'NOMBRE_ASOCIACION', l:'Nombre de la asociación', t:'text'},
-  {k:'CONSEJO_COMUNITARIO_AFRO', l:'Consejo comunitario afro', t:'text'},
+  {k:'CONSEJO_COMUNITARIO_AFRO', l:'Consejo comunitario', t:'text'},
   {k:'TRANSFORMACION_ALIMENTOS', l:'¿Transforma alimentos?', t:'select', opts:['','SI','NO']},
 
   {sec:'Finca y producción'},
@@ -412,7 +415,7 @@ async function entrar(){
   try {
     var r = await apiGet({action:'acceso', email: email, codigo: codigo});
     if (!r || !r.ok) throw new Error((r && r.error) || 'No se pudo verificar el acceso');
-    guardarUser({email: email, codigo: codigo, nombre: r.nombre, rol: r.rol});
+    guardarUser({email: email, codigo: codigo, nombre: r.nombre, cargo: r.cargo || '', rol: r.rol});
     ocultarLogin(); actualizarAdmin();
     if ($('viewList').classList.contains('on')) cargarLista();    $('loginCodigo').value = '';
     banner('ok', '👋 Bienvenido(a) <b>' + esc(r.nombre || email) + '</b>' + (r.rol === 'ADMIN' ? ' (administrador)' : '') + '.');
@@ -449,6 +452,9 @@ function actualizarAdmin(){
   $('tabCfg').style.display = esAdmin ? '' : 'none';
   $('btnLoginTop').style.display = USER ? 'none' : '';
   $('btnSalirTop').style.display = USER ? '' : 'none';
+  var chipU = $('userChip');
+  if (USER){ chipU.style.display = ''; chipU.textContent = '👤 ' + (USER.nombre || USER.email) + (USER.cargo ? ' · ' + USER.cargo : ''); }
+  else { chipU.style.display = 'none'; }
   if (!esAdmin && ($('viewAdmin').classList.contains('on') || $('viewCfg').classList.contains('on'))) cambiarTab('form');
 }
 async function cargarAdmin(){
@@ -472,20 +478,20 @@ async function cargarAdmin(){
           '<button type="button" class="btn danger small" data-borrar-user="' + esc(u.EMAIL) + '">🗑️ Eliminar</button>' +
         '</div>';
       return '<div class="user-row' + (activo ? '' : ' inactivo') + '"><div class="datos"><b>' + esc(u.EMAIL) + '</b>' +
-        '<span class="rol">' + esc(u.NOMBRE || '') + ' · ' + esc(u.ROL) + ' · ' + esc(activo ? 'ACTIVO' : u.ESTADO) + '</span>' +
+        '<span class="rol">' + esc(u.NOMBRE || '') + (u.CARGO ? ' · ' + esc(u.CARGO) : '') + ' · ' + esc(u.ROL) + ' · ' + esc(activo ? 'ACTIVO' : u.ESTADO) + '</span>' +
         '<span class="cod">' + esc(u.CODIGO) + '</span></div>' + controles + '</div>';
     }).join('') || '<div class="empty">Sin usuarios.</div>';
   } catch(e){
     $('adminUsers').innerHTML = '<div class="banner err show">' + esc(e.message || e) + '</div>';
   }
 }
-async function invitarUsuario(email, nombre, rol, msgId, btnId){
+async function invitarUsuario(email, nombre, rol, cargo, msgId, btnId){
   email = (email || '').trim().toLowerCase();
   if (!email) { $(msgId).textContent = 'Escribe el correo a invitar.'; return; }
   var b = $(btnId); b.disabled = true;
   $(msgId).textContent = 'Enviando invitación…';
   try {
-    var r = await apiGet({action:'usuarioAgregar', nuevoEmail: email, nombre: nombre, rol: rol});
+    var r = await apiGet({action:'usuarioAgregar', nuevoEmail: email, nombre: nombre, rol: rol, cargo: cargo});
     if (!r || !r.ok) throw new Error((r && r.error) || 'Error');
     $(msgId).innerHTML = '✅ <b>' + esc(r.email) + '</b> autorizado como ' + esc(r.rol) +
       (r.invitacionEnviada ? '. Invitación enviada por correo.' : ' (no se pudo enviar el correo: ' + esc(r.emailError || '') + ').') +
@@ -495,8 +501,8 @@ async function invitarUsuario(email, nombre, rol, msgId, btnId){
   } catch(e){ $(msgId).textContent = e.message || String(e); }
   finally { b.disabled = false; }
 }
-$('btnInvitar').addEventListener('click', function(){ invitarUsuario($('admEmail').value, $('admNombre').value, $('admRol').value, 'admMsg', 'btnInvitar'); });
-$('btnInvitarAdmin').addEventListener('click', function(){ invitarUsuario($('admEmailAdmin').value, '', 'ADMIN', 'admMsgAdmin', 'btnInvitarAdmin'); });
+$('btnInvitar').addEventListener('click', function(){ invitarUsuario($('admEmail').value, $('admNombre').value, $('admRol').value, $('admCargo').value, 'admMsg', 'btnInvitar'); });
+$('btnInvitarAdmin').addEventListener('click', function(){ invitarUsuario($('admEmailAdmin').value, '', 'ADMIN', $('admCargoAdmin').value, 'admMsgAdmin', 'btnInvitarAdmin'); });
 $('btnLogin').addEventListener('click', entrar);
 $('loginCodigo').addEventListener('keydown', function(e){ if (e.key === 'Enter') entrar(); });
 $('btnSolicitar').addEventListener('click', solicitar);
