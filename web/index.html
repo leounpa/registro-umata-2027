@@ -491,7 +491,7 @@ async function cargarAdmin(){
       var lista = resp.responsables || [];
       $('adminResp').innerHTML = lista.length
         ? lista.map(function (x) { return '<div class="user-row"><div class="datos"><b>' + esc(x.nombre) + '</b></div><span class="pill ok">' + esc(x.atenciones) + ' atención(es)</span></div>'; }).join('')
-        : 'Aún no hay responsables con registros.';
+        : '<b>0</b> atenciones registradas (todavía no hay registros).';
     } else if (resp && resp.error) { $('adminResp').textContent = resp.error; }
     var r = await apiGet({action:'usuarios'});
     if (!r || !r.ok) throw new Error((r && r.error) || 'Error');

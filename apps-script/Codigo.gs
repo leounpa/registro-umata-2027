@@ -571,17 +571,6 @@ function actualizarResponsables_() {
       if (v) counts[v] = (counts[v] || 0) + 1;
     });
   }
-  // incluye a los usuarios ya registrados aunque tengan 0 atenciones
-  const ush = ensureUsers_();
-  const uh = getHeaders_(ush);
-  if (ush.getLastRow() >= 2) {
-    ush.getRange(2, 1, ush.getLastRow() - 1, uh.length).getValues().forEach(function (r) {
-      const o = {};
-      uh.forEach(function (h, i) { o[h] = r[i]; });
-      const n = String(o.NOMBRE || '').trim();
-      if (n && !(n in counts)) counts[n] = 0;
-    });
-  }
   const orden = Object.keys(counts).sort(function (a, b) { return (counts[b] - counts[a]) || a.localeCompare(b); }).slice(0, 25);
   const est = ensureSheet_(RESP_TABLE, ['', 'PERSONAL RESPONSABLE', 'ATENCIONES REALIZADAS']);
   est.getRange(5, 2, 25, 2).clearContent();
