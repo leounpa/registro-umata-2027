@@ -188,6 +188,12 @@ textarea{min-height:84px;resize:vertical}
       <label style="margin-top:10px;display:flex;gap:8px;align-items:center;font-size:13px;color:var(--gris);font-weight:600">
         <input type="checkbox" id="chkCamara" checked style="width:auto"> Cámara continua: reabre la cámara para tomar hasta 3 fotos
       </label>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:var(--gris);font-weight:600">
+        <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="chkSello" checked style="width:auto"> Sello en la foto</label>
+        <label style="display:flex;gap:6px;align-items:center">Mín. fotos
+          <select id="selMinFotos" style="width:auto;padding:4px 8px;font-size:13px"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+        </label>
+      </div>
       <div class="hint" style="margin-top:8px">Desde "Elegir varias fotos" puedes seleccionar las 3 evidencias de una sola vez. Se comprimen en el celular y quedan en cola; se suben solas a tu carpeta de Drive al guardar (o al volver internet). <b id="fotosCuenta">0 fotos</b></div>
       <div class="fotos" id="fotosPrev"></div>
     </div>
@@ -828,7 +834,7 @@ async function manejarFotos(e){
   var files = Array.prototype.slice.call(e.target.files || []);
   e.target.value = '';
   for (var i = 0; i < files.length; i++){
-    try { FOTOS.push(await comprimirImagen(files[i], null, null, selloActual())); renderFotos(); }
+    try { FOTOS.push(await comprimirImagen(files[i], null, null, selloActivo() ? selloActual() : null)); renderFotos(); }
     catch (err){ banner('err', 'No se pudo leer una foto: ' + esc(err.message || err)); }
   }
 }
@@ -847,7 +853,7 @@ function renderFotos(){
     return '<div class="thumb"><img src="' + f.dataUrl + '" alt="foto"><button type="button" data-i="' + i + '" title="Quitar">✕</button></div>';
   }).join('');
   var cuenta = $('fotosCuenta');
-  if (cuenta) cuenta.textContent = FOTOS.length + ' foto' + (FOTOS.length === 1 ? '' : 's');
+  if (cuenta) cuenta.textContent = FOTOS.length + ' foto' + (FOTOS.length === 1 ? '' : 's') + ' · mínimo ' + minFotos();
 }
 $('fotosPrev').addEventListener('click', function(e){
   var b = e.target.closest('button[data-i]');
@@ -890,6 +896,19 @@ function comprimirImagen(file, maxLado, calidad, sello){
   });
 }
 
+/* ================== Preferencias de fotos ================== */
+function minFotos(){ var n = Number(localStorage.getItem('umata_minfotos')); return (n >= 1 && n <= 5) ? n : 1; }
+function selloActivo(){ return localStorage.getItem('umata_sello') !== '0'; }
+function cargarPrefsFotos(){
+  if ($('chkSello')) $('chkSello').checked = selloActivo();
+  if ($('chkCamara')) $('chkCamara').checked = localStorage.getItem('umata_camara') !== '0';
+  if ($('selMinFotos')) $('selMinFotos').value = String(minFotos());
+}
+$('chkSello').addEventListener('change', function(){ localStorage.setItem('umata_sello', this.checked ? '1' : '0'); });
+$('chkCamara').addEventListener('change', function(){ localStorage.setItem('umata_camara', this.checked ? '1' : '0'); });
+$('selMinFotos').addEventListener('change', function(){ localStorage.setItem('umata_minfotos', this.value); renderFotos(); });
+cargarPrefsFotos();
+
 /* ================== IDs ================== */
 function nuevoIdRegistro(){
   var d = new Date();
@@ -899,6 +918,35 @@ function nuevoIdRegistro(){
 function nuevoIdFoto(idRegistro, i){
   if (i != null) return idRegistro + '-F' + pad(i + 1, 2);
   return idRegistro + '-F' + Date.now().toString(36).toUpperCase() + pad(Math.floor(Math.random() * 99), 2);
+}
+
+/* ================== Cédula repetida ================== */
+async function buscarCedula(cc){
+  cc = String(cc == null ? '' : cc).trim();
+  if (!cc) return null;
+  try {
+    var pend = await dbAll('registros');
+    for (var i = 0; i < pend.length; i++){
+      var d = pend[i].datos || {};
+      if (String(d.IDENTIFICACION_CC || '').trim() === cc) return { NOMBRE_COMPLETO: d.NOMBRE_COMPLETO || 'registro pendiente' };
+    }
+  } catch(e){}
+  try {
+    var cache = await dbGet('cache', 'lista');
+    if (cache && cache.registros){
+      var f = cache.registros.filter(function(x){ return String(x.IDENTIFICACION_CC || '').trim() === cc; })[0];
+      if (f) return f;
+    }
+  } catch(e){}
+  if (CFG.api && navigator.onLine){
+    try {
+      var r = await apiGet({action:'listar', q: cc});
+      var regs = (r && r.registros) || [];
+      var f2 = regs.filter(function(x){ return String(x.IDENTIFICACION_CC || '').trim() === cc; })[0];
+      if (f2) return f2;
+    } catch(e){}
+  }
+  return null;
 }
 
 /* ================== Guardar (offline-first) ================== */
@@ -934,6 +982,12 @@ async function guardar(){
     return;
   }
   if (!FOTOS.length){ banner('err', 'Adjunta al menos una foto de evidencia antes de guardar el registro.'); window.scrollTo(0, 0); return; }
+  var minF = minFotos();
+  if (FOTOS.length < minF){ banner('err', 'Se exigen mínimo ' + minF + ' fotos de evidencia (llevas ' + FOTOS.length + ').'); window.scrollTo(0, 0); return; }
+  if (datos.IDENTIFICACION_CC){
+    var dup = await buscarCedula(datos.IDENTIFICACION_CC);
+    if (dup && !confirm('⚠️ Ya existe un registro con la cédula ' + datos.IDENTIFICACION_CC + (dup.NOMBRE_COMPLETO ? ' (' + dup.NOMBRE_COMPLETO + ')' : '') + '.\\n\\n¿Deseas guardarlo de todos modos?')) return;
+  }
 
   GUARDANDO = true; setGuardando(true);
   try {
@@ -1210,7 +1264,7 @@ $('listBox').addEventListener('click', function(e){
     var sello = { lat: rec.LATITUD || '', lon: rec.LONGITUD || '', alt: rec.ALTITUD_MSNM || '', departamento: DEPARTAMENTO, corregimiento: rec.CORREGIMIENTO || '', lugar: rec.VEREDA_SECTOR || '' };
     try {
       for (var i = 0; i < files.length; i++){
-        var f = await comprimirImagen(files[i], null, null, sello);
+        var f = await comprimirImagen(files[i], null, null, selloActivo() ? sello : null);
         var idFoto = nuevoIdFoto(id);
         while (true) {
           // evita colisión con otra foto ya en cola
