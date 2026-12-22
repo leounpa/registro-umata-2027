@@ -274,10 +274,6 @@ textarea{min-height:84px;resize:vertical}
       <div id="adminResp" class="hint">Cargando…</div>
     </div>
     <div class="card">
-      <h2>Consolidado de producción</h2>
-      <div id="adminConsolidado" class="hint">Cargando…</div>
-    </div>
-    <div class="card">
       <h2>Invitar usuario</h2>
       <div class="grid">
         <div class="field full"><label for="admEmail">Correo electrónico</label><input id="admEmail" type="email" placeholder="correo@ejemplo.com"></div>
@@ -497,17 +493,6 @@ async function cargarAdmin(){
         ? lista.map(function (x) { return '<div class="user-row"><div class="datos"><b>' + esc(x.nombre) + '</b></div><span class="pill ok">' + esc(x.atenciones) + ' atención(es)</span></div>'; }).join('')
         : '<b>0</b> atenciones registradas (todavía no hay registros).';
     } else if (resp && resp.error) { $('adminResp').textContent = resp.error; }
-    var cons = await apiGet({action:'consolidado'}).catch(function(){ return null; });
-    if (cons && cons.ok && cons.resumen){
-      var rr = cons.resumen;
-      var h = '<div style="font-size:13px;margin-bottom:6px"><b>Área total:</b> ' + esc(rr.areaTotalHa) + ' ha · ' + esc(rr.totalRegistros) + ' registro(s)</div>';
-      h += (rr.corregimientos || []).map(function (c) {
-        return '<div class="user-row"><div class="datos"><b>' + esc(c.nombre) + '</b><span class="rol">' + esc(c.registros) + ' registro(s)</span></div><span class="pill ok">' + esc(c.ha) + ' ha</span></div>';
-      }).join('');
-      h += '<div style="margin-top:8px;font-size:12px;color:var(--gris)"><b>Cultivos:</b> ' + (rr.cultivos || []).slice(0, 6).map(function (x) { return esc(x.nombre) + ' ' + esc(x.porcentaje) + '%'; }).join(' · ') + '</div>';
-      h += '<div class="hint" style="margin-top:6px">El detalle con tablas y gráficos queda en la hoja "CONSOLIDADO DE PRODUCCIÓN" del Google Sheet.</div>';
-      $('adminConsolidado').innerHTML = h;
-    } else if (cons && cons.error) { $('adminConsolidado').textContent = cons.error; }
     var r = await apiGet({action:'usuarios'});
     if (!r || !r.ok) throw new Error((r && r.error) || 'Error');
     var us = r.usuarios || [];

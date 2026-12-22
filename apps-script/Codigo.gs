@@ -556,10 +556,12 @@ function apiEliminar_(idRegistro, sesion) {
   } finally { lock.release(); }
 }
 
-/** Actualiza EST_RESPONSABLES: nombres del equipo y atenciones realizadas. Solo administrador. */
+/** Actualiza EST_RESPONSABLES y CONSOLIDADO DE PRODUCCIÓN. Solo administrador. */
 function apiResponsables_(sesion) {
   if (sesion.rol !== 'ADMIN') return { ok: false, error: 'Solo el administrador puede ver el consolidado' };
-  return { ok: true, responsables: actualizarResponsables_() };
+  const responsables = actualizarResponsables_();
+  try { actualizarConsolidado_(); } catch (e) { /* el consolidado no bloquea el panel */ }
+  return { ok: true, responsables: responsables };
 }
 
 function actualizarResponsables_() {
