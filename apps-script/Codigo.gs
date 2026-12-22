@@ -113,16 +113,16 @@ function apiListar_(q) {
   const headers = getHeaders_(sh);
   const last = sh.getLastRow();
   const fotosPorReg = conteoFotos_();
-  const tzHoja = sh.getParent().getSpreadsheetTimeZone() || TZ;
   const out = [];
   if (last >= 2) {
     const values = sh.getRange(2, 1, last - 1, headers.length).getValues();
+    const display = sh.getRange(2, 1, last - 1, headers.length).getDisplayValues();
     const filtro = limpiar_(q || '').toLowerCase();
     for (var r = 0; r < values.length; r++) {
       const o = {};
       for (var c = 0; c < headers.length; c++) {
         var v = values[r][c];
-        if (Object.prototype.toString.call(v) === '[object Date]') v = Utilities.formatDate(v, tzHoja, 'yyyy-MM-dd');
+        if (Object.prototype.toString.call(v) === '[object Date]') v = display[r][c];
         o[headers[c]] = v;
       }
       if (!o.ID_REGISTRO) continue;
