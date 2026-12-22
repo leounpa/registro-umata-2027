@@ -1,5 +1,5 @@
 /* Service Worker: cachea la app para abrir sin internet */
-const CACHE = 'umata-2027-v6';
+const CACHE = 'umata-2027-v7';
 const ASSETS = [
   './',
   './index.html',
@@ -29,8 +29,15 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return; // API (Google) va directo a la red
 
   if (req.mode === 'navigate') {
+    // Primero la red (para recibir siempre la última versión); si no hay internet, la copia guardada.
     event.respondWith(
-      caches.match('./index.html').then((hit) => hit || fetch(req)).catch(() => caches.match('./index.html'))
+      fetch(req).then((res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put('./index.html', copy));
+        }
+        return res;
+      }).catch(() => caches.match('./index.html').then((hit) => hit || caches.match('./')))
     );
     return;
   }
