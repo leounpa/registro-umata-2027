@@ -185,7 +185,10 @@ textarea{min-height:84px;resize:vertical}
         <button type="button" class="btn blue" id="btnFoto">📷 Tomar foto</button>
         <button type="button" class="btn ghost" id="btnFotoMulti">🖼️ Elegir varias fotos</button>
       </div>
-      <div class="hint" style="margin-top:8px">Desde "Elegir varias fotos" puedes seleccionar las 3 evidencias de una sola vez. Se comprimen en el celular y quedan en cola; se suben solas a tu carpeta de Drive al guardar (o al volver internet).</div>
+      <label style="margin-top:10px;display:flex;gap:8px;align-items:center;font-size:13px;color:var(--gris);font-weight:600">
+        <input type="checkbox" id="chkCamara" checked style="width:auto"> Cámara continua: reabre la cámara para tomar hasta 3 fotos
+      </label>
+      <div class="hint" style="margin-top:8px">Desde "Elegir varias fotos" puedes seleccionar las 3 evidencias de una sola vez. Se comprimen en el celular y quedan en cola; se suben solas a tu carpeta de Drive al guardar (o al volver internet). <b id="fotosCuenta">0 fotos</b></div>
       <div class="fotos" id="fotosPrev"></div>
     </div>
   </section>
@@ -830,12 +833,20 @@ async function manejarFotos(e){
 }
 $('btnFoto').addEventListener('click', function(){ $('fotoInput').click(); });
 $('btnFotoMulti').addEventListener('click', function(){ $('fotoInputMulti').click(); });
-$('fotoInput').addEventListener('change', manejarFotos);
 $('fotoInputMulti').addEventListener('change', manejarFotos);
+var MAX_FOTOS_CAMARA = 3;
+$('fotoInput').addEventListener('change', async function(e){
+  await manejarFotos(e);
+  if ($('chkCamara').checked && FOTOS.length < MAX_FOTOS_CAMARA){
+    setTimeout(function(){ try { $('fotoInput').click(); } catch(err){} }, 450);
+  }
+});
 function renderFotos(){
   $('fotosPrev').innerHTML = FOTOS.map(function(f, i){
     return '<div class="thumb"><img src="' + f.dataUrl + '" alt="foto"><button type="button" data-i="' + i + '" title="Quitar">✕</button></div>';
   }).join('');
+  var cuenta = $('fotosCuenta');
+  if (cuenta) cuenta.textContent = FOTOS.length + ' foto' + (FOTOS.length === 1 ? '' : 's');
 }
 $('fotosPrev').addEventListener('click', function(e){
   var b = e.target.closest('button[data-i]');
