@@ -777,11 +777,50 @@ function capturarGPS(){
 }
 
 /* ================== Fotos ================== */
+var imgDAGMA = new Image();
+imgDAGMA.src = 'icons/dagma.png';
+function selloActual(){
+  var lat = ($('f_LATITUD') || {}).value || '';
+  var lon = ($('f_LONGITUD') || {}).value || '';
+  var alt = ($('f_ALTITUD_MSNM') || {}).value || '';
+  var lugar = [getVal('VEREDA_SECTOR'), getVal('CORREGIMIENTO')].filter(Boolean).join(', ');
+  return { lat: lat, lon: lon, alt: alt, lugar: lugar };
+}
+function dibujarSello(ctx, cw, ch, sello){
+  if (!sello) return;
+  var d = new Date();
+  var fecha = pad(d.getDate(),2) + '/' + pad(d.getMonth()+1,2) + '/' + d.getFullYear() + ' ' + pad(d.getHours(),2) + ':' + pad(d.getMinutes(),2);
+  var lineas = [];
+  if (sello.lugar) lineas.push(sello.lugar);
+  var coord = [sello.lat, sello.lon].filter(Boolean).join(', ');
+  if (coord) lineas.push(coord + (sello.alt ? ' · ' + sello.alt + ' msnm' : ''));
+  lineas.push(fecha);
+  var pad = Math.round(ch * 0.02);
+  var fs = Math.max(12, Math.round(ch * 0.032));
+  ctx.font = 'bold ' + fs + 'px Arial';
+  var ancho = 0;
+  lineas.forEach(function(l){ ancho = Math.max(ancho, ctx.measureText(l).width); });
+  var altoBanda = fs * 1.3 * lineas.length + pad * 2;
+  ctx.fillStyle = 'rgba(8,28,18,.6)';
+  ctx.fillRect(0, ch - altoBanda, Math.min(cw, ancho + pad * 4), altoBanda);
+  ctx.fillStyle = '#ffffff';
+  lineas.forEach(function(l, i){
+    ctx.fillText(l, pad * 1.5, ch - altoBanda + pad + fs * (i + 0.95));
+  });
+  if (imgDAGMA && imgDAGMA.complete && imgDAGMA.naturalWidth){
+    var lw = Math.round(cw * 0.26);
+    var lh = Math.round(lw * imgDAGMA.naturalHeight / imgDAGMA.naturalWidth);
+    var mx = pad * 1.5, my = pad * 1.5;
+    ctx.fillStyle = 'rgba(255,255,255,.93)';
+    ctx.fillRect(cw - lw - mx - pad, my - pad / 2, lw + pad * 2, lh + pad);
+    ctx.drawImage(imgDAGMA, cw - lw - mx, my, lw, lh);
+  }
+}
 async function manejarFotos(e){
   var files = Array.prototype.slice.call(e.target.files || []);
   e.target.value = '';
   for (var i = 0; i < files.length; i++){
-    try { FOTOS.push(await comprimirImagen(files[i])); renderFotos(); }
+    try { FOTOS.push(await comprimirImagen(files[i], null, null, selloActual())); renderFotos(); }
     catch (err){ banner('err', 'No se pudo leer una foto: ' + esc(err.message || err)); }
   }
 }
@@ -798,7 +837,7 @@ $('fotosPrev').addEventListener('click', function(e){
   var b = e.target.closest('button[data-i]');
   if (b){ FOTOS.splice(Number(b.dataset.i), 1); renderFotos(); }
 });
-function comprimirImagen(file, maxLado, calidad){
+function comprimirImagen(file, maxLado, calidad, sello){
   maxLado = maxLado || 1280; calidad = calidad || 0.75;
   return new Promise(function(resolve, reject){
     var url = URL.createObjectURL(file);
@@ -809,7 +848,9 @@ function comprimirImagen(file, maxLado, calidad){
       var esc = Math.min(1, maxLado / Math.max(w, h));
       var cw = Math.max(1, Math.round(w * esc)), ch = Math.max(1, Math.round(h * esc));
       var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
-      cv.getContext('2d').drawImage(img, 0, 0, cw, ch);
+      var ctx = cv.getContext('2d');
+      ctx.drawImage(img, 0, 0, cw, ch);
+      try { dibujarSello(ctx, cw, ch, sello); } catch(e){}
       var dataUrl = cv.toDataURL('image/jpeg', calidad);
       resolve({nombre: (file.name || 'foto').replace(/\.[^.]+$/, '') + '.jpg', mime:'image/jpeg', base64: dataUrl.split(',')[1], dataUrl: dataUrl});
     };
@@ -1134,9 +1175,11 @@ $('listBox').addEventListener('click', function(e){
     var files = Array.prototype.slice.call(inputFotosLista.files || []); inputFotosLista.value = '';
     if (!files.length) return;
     var enviadas = 0;
+    var rec = (LISTA_ACTUAL || []).filter(function(x){ return x.ID_REGISTRO === id; })[0] || {};
+    var sello = { lat: rec.LATITUD || '', lon: rec.LONGITUD || '', alt: rec.ALTITUD_MSNM || '', lugar: [rec.VEREDA_SECTOR, rec.CORREGIMIENTO].filter(Boolean).join(', ') };
     try {
       for (var i = 0; i < files.length; i++){
-        var f = await comprimirImagen(files[i]);
+        var f = await comprimirImagen(files[i], null, null, sello);
         var idFoto = nuevoIdFoto(id);
         while (true) {
           // evita colisión con otra foto ya en cola
